@@ -48,9 +48,28 @@ function quickLinks(){
     const label=i===0?(tab==='tracker'?'observed threat':'observed outcome')+(count===1?'':'s')+' without a tested safeguard':'safeguard'+(count===1?'':'s')+' with documented results';
     return [action('jump','<b>'+count+'</b> '+label+I('arrow-down',14),'jump','data-id="'+key+'"')];
   });
-  const featured=tab==='tracker'&&keyset(rows,'E1')?.safeguard?.result;
-  const standout=featured?'<a class="featured" href="'+link(tab,'E1')+dateQuery()+'">In one simulation, the agent finished <strong>8%</strong> of user tasks with PiGuard and <strong>51%</strong> with CausalArmor. Attacks succeeded about 1% of the time with either safeguard. <span>See the comparison '+I('arrow-right',14)+'</span></a>':'';
-  return standout+'<div class="jumps">'+buttons.join('')+'</div>';
+  return (tab==='tracker'?statusSummary():'')+'<div class="jumps">'+buttons.join('')+'</div>';
+}
+function statusSummary(){
+  // Use the full dated snapshot so a search doesn't change the overall picture.
+  const observed=rows.filter(t=>t.status==='Observed');
+  const gaps=observed.filter(t=>priority(t)===0).length;
+  const n=observed.length;
+  const title=states.through?'Status through '+formatDate(states.through):'Current status';
+  const example=(id,text)=>'<a href="'+link(tab,id)+dateQuery()+'">'+text+'</a>';
+  const examples=keyset(observed,'C1')&&keyset(observed,'B2')
+    ?', including '+example('C1','theft of digital keys')+' and '+example('B2','unauthorized access to private records'):'';
+  let text='The sources reviewed so far describe '+rows.length+' potential threat'+(rows.length===1?'':'s')+' but document none in a real system.';
+  if(n){
+    text='Investigators have observed <strong>'+n+' of '+rows.length+' threats</strong> in real systems'+examples+'.';
+    if(gaps===n)text+=' We found no direct test of '+(n===1?'the listed safeguard for this threat.':'the listed safeguards for any of these threats.');
+    else if(gaps)text+=' For <strong>'+gaps+' of those '+n+'</strong>, we found no direct test of the listed safeguards.';
+  }
+  return '<section class="status-summary"><h2>'+title+'</h2><p>'+text+'</p></section>';
+}
+function featuredComparison(set){
+  const featured=keyset(set,'E1')?.safeguard?.result;
+  return featured?'<a class="featured" href="'+link(tab,'E1')+dateQuery()+'">In one simulation, the agent finished <strong>8%</strong> of user tasks with PiGuard and <strong>51%</strong> with CausalArmor. Attacks succeeded about 1% of the time with either safeguard. <span>See the comparison '+I('arrow-right',14)+'</span></a>':'';
 }
 function glossaryNote(t){
   return '<details class="termnote"><summary>'+H(t.term)+' · plain meaning</summary><p>'+H(t.meaning)+'</p><a href="#glossary?q='+t.id+'">Related terms in the glossary →</a></details>';
@@ -280,7 +299,7 @@ function list(){
       const set=slice.filter(t=>priority(t)===index);
       if(!set.length)return '';
       if(tab==='outcomes')label=label.replace('Observed threats','Observed outcomes');
-      return '<section class="group" id="section-'+key+'" tabindex="-1"><h2>'+label+numbers(set.length)+'</h2><p>'+summary+'</p>'+
+      return '<section class="group" id="section-'+key+'" tabindex="-1"><h2>'+label+numbers(set.length)+'</h2><p>'+summary+'</p>'+featuredComparison(set)+
         '<div class="'+className+'"><div class="thead">'+th+'</div>'+set.map(topicRow).join('')+'</div></section>';
     }).join('');
     results.innerHTML=earlier+header+guide+(pickMode?compareBar():'')+grouped+'<p class="hint">'+tip+'</p>';return;

@@ -609,7 +609,11 @@ body[data-page=tracker] .guide{margin:0 0 21px}
   nav{gap:3px;font-size:10.5px;letter-spacing:-.23px}
 }
 @media print{.jumps,.guide,.rewind,.termnote{display:none}.group .thead{position:static}}
-.featured{font:400 14px/1.55 var(--body);color:var(--ink);display:block;border-left:2px solid #b8cebf;padding-left:12px;margin:0 0 12px;text-wrap:pretty}
+.status-summary,.featured{font:400 14px/1.55 var(--body);color:var(--ink);display:block;border-left:2px solid #b8cebf;padding-left:12px;margin:0 0 12px;text-wrap:pretty}
+.status-summary h2{font-size:15px;letter-spacing:-.15px;line-height:1.45;margin:0 0 3px}
+.status-summary p{margin:0}
+.status-summary a{text-decoration:underline;text-decoration-color:#b8cebf;text-underline-offset:3px}
+.status-summary a:hover{text-decoration-color:currentColor}
 .featured span{color:var(--accent);white-space:nowrap}
 .featured:hover{text-decoration:none;color:var(--ink)}
 .featured:hover span{text-decoration:underline;text-underline-offset:3px}
@@ -617,7 +621,7 @@ body[data-page=tracker] .hero-in{align-items:flex-start}
 .charthead{padding-top:7px}
 #section-results .guard .badge{color:#27664e}
 @media(max-width:760px){
- .featured{font-size:13px}
+ .status-summary,.featured{font-size:13px}
  .hero-in .meta{display:none}
  .charthead{padding-top:0}
  .hero-in #overview p{display:none}
