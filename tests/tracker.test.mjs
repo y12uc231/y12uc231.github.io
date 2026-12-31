@@ -341,3 +341,31 @@ test('a threat vector has a route and a potential consequence independent of sta
     }
   }
 });
+
+import {impact,byImpact,impactScale} from '../cyber-threat-tracker/milestones.js';
+
+test('impact is specific to a dated report and is separate from the threat stage',()=>{
+  for(const t of topics)for(const e of t.history){
+    if(!e.impact)continue;
+    assert.equal(e.stage,'Observed');
+    assert.ok(sources[e.ref]);
+    assert.ok(Number.isInteger(e.impact.level)&&e.impact.level>=1&&e.impact.level<=impactScale.length);
+    assert.ok(e.impact.reason.length>20);
+  }
+  const example=month=>snapshot({topics,date},month).find(t=>t.id==='F2');
+  assert.equal(impact(example('2026-07')).level,null);
+  assert.equal(impact(example('2026-08')).level,2);
+  assert.equal(impact(example('2026-08')).event.ref,'openai');
+  assert.equal(impact(example('2026-11')).level,3);
+  assert.equal(impact(example('2026-11')).event.ref,'gtig');
+  assert.equal(impact(topics.find(t=>t.id==='A1')).label,'Unknown');
+  assert.equal(impact(topics.find(t=>t.id==='E1')).label,'No field outcome');
+});
+test('both impact sort directions put unrated entries last',()=>{
+  for(const low of [false,true]){
+    const levels=topics.filter(t=>t.vector).sort((a,b)=>byImpact(a,b,low)).map(t=>impact(t).level);
+    const scored=levels.filter(Boolean);
+    assert.deepEqual(scored,[1,2,2,2,3,3,3,3,3].sort((a,b)=>low?a-b:b-a));
+    assert.ok(levels.slice(scored.length).every(l=>l===null));
+  }
+});

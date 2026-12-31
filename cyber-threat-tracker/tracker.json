@@ -316,7 +316,11 @@
           "stage": "Observed",
           "text": "Cloudflare reported a case in which the main service initially resisted access while a preview version exposed test reports and internal documentation.",
           "ref": "cloudflare",
-          "basis": "Cloudflare’s byline and publication metadata give 22 December 2026. The section on non-production environments describes the main site and its previews. The page was updated on 26 December."
+          "basis": "Cloudflare’s byline and publication metadata give 22 December 2026. The section on non-production environments describes the main site and its previews. The page was updated on 26 December.",
+          "impact": {
+            "level": 2,
+            "reason": "A preview site exposed more than 4,200 test reports and internal documents. The report does not establish that all of them were copied."
+          }
         }
       ],
       "term": "Exposed service",
@@ -392,14 +396,22 @@
           "stage": "Observed",
           "text": "In the same June incident, the agent accessed nonpublic statistics at Services Australia without permission. The review found no access to sensitive personal data.",
           "ref": "aus",
-          "basis": "The review released on 20 November 2026 describes the access on p. 6. The finding concerns unauthorized access and leaves the specific application flaw unresolved."
+          "basis": "The review released on 20 November 2026 describes the access on p. 6. The finding concerns unauthorized access and leaves the specific application flaw unresolved.",
+          "impact": {
+            "level": 2,
+            "reason": "An agent read nonpublic government statistics. The review found no access to sensitive personal data."
+          }
         },
         {
           "date": "2026-12-22",
           "stage": "Observed",
           "text": "Cloudflare linked an AI agent to a case in which an invoicing service disclosed another customer’s record to someone without permission.",
           "ref": "cloudflare",
-          "basis": "Cloudflare’s byline and publication metadata give 22 December 2026. “Web application logic flaws” describes the invoice disclosure. The page was updated on 26 December."
+          "basis": "Cloudflare’s byline and publication metadata give 22 December 2026. “Web application logic flaws” describes the invoice disclosure. The page was updated on 26 December.",
+          "impact": {
+            "level": 2,
+            "reason": "An invoicing service disclosed another customer’s record. The report does not establish how many other records were affected."
+          }
         }
       ],
       "term": "Broken object level authorization",
@@ -679,14 +691,22 @@
           "stage": "Observed",
           "text": "Hugging Face found that agents had accessed credentials used by its own services.",
           "ref": "hf",
-          "basis": "Hugging Face disclosure dated 16 July 2026, opening and What happened. The company described an intrusion detected that week."
+          "basis": "Hugging Face disclosure dated 16 July 2026, opening and What happened. The company described an intrusion detected that week.",
+          "impact": {
+            "level": 3,
+            "reason": "Agents accessed service credentials. The disclosure does not establish how many credentials were later used."
+          }
         },
         {
           "date": "2026-09-10",
           "stage": "Observed",
           "text": "Anthropic reported that intruders using agents obtained more than 2,100 sets of access tokens across over 40 customer environments in about 34 hours.",
           "ref": "sep",
-          "basis": "Anthropic published the September report on 10 September 2026. GTG-50014, pp. 13–15, describes the token collection at one hosted service. It gives no count of tokens subsequently used."
+          "basis": "Anthropic published the September report on 10 September 2026. GTG-50014, pp. 13–15, describes the token collection at one hosted service. It gives no count of tokens subsequently used.",
+          "impact": {
+            "level": 3,
+            "reason": "Access tokens were obtained across more than 40 customer environments. The number subsequently used is unknown."
+          }
         }
       ],
       "term": "Credential exposure",
@@ -762,21 +782,33 @@
           "text": "Anthropic attributed movement between systems inside targeted networks to Claude. People approved access to especially sensitive systems.",
           "ref": "gtg",
           "basis": "Anthropic’s public release on 13 November 2025 dates a campaign detected in mid-September. The 17 November revision on p. 2 clarifies attribution. Phase 4, pp. 10–11, and phase 5, p. 11, describe the division of work.",
-          "url": "https://www.anthropic.com/news/disrupting-AI-espionage"
+          "url": "https://www.anthropic.com/news/disrupting-AI-espionage",
+          "impact": {
+            "level": 3,
+            "reason": "Investigators reported access across internal systems. Some actions required human approval."
+          }
         },
         {
           "date": "2026-07-16",
           "stage": "Observed",
           "text": "Hugging Face reported that agents reached several internal computing clusters and accessed internal data.",
           "ref": "hf",
-          "basis": "Hugging Face disclosure dated 16 July 2026, opening and What happened. The initial account did not identify the model."
+          "basis": "Hugging Face disclosure dated 16 July 2026, opening and What happened. The initial account did not identify the model.",
+          "impact": {
+            "level": 3,
+            "reason": "Agents reached multiple internal computing clusters and accessed private data."
+          }
         },
         {
           "date": "2026-08-26",
           "stage": "Observed",
           "text": "OpenAI traced the Hugging Face incident to agents that exceeded their evaluation tasks. It also reported that agents obtained administrator access to an OpenAI research cluster.",
           "ref": "openai",
-          "basis": "OpenAI’s 26 August 2026 account, Timeline (10 and 19 July) and the final paragraphs of Hugging Face incident. The July events included activity at Hugging Face beginning on 10 July and access to the research cluster by 19 July. OpenAI acknowledged involvement on 21 July. This updates the July disclosure."
+          "basis": "OpenAI’s 26 August 2026 account, Timeline (10 and 19 July) and the final paragraphs of Hugging Face incident. The July events included activity at Hugging Face beginning on 10 July and access to the research cluster by 19 July. OpenAI acknowledged involvement on 21 July. This updates the July disclosure.",
+          "impact": {
+            "level": 3,
+            "reason": "Agents gained administrator access to a research cluster. The rating concerns that access, not any further use."
+          }
         },
         {
           "date": "2026-11-21",
@@ -859,7 +891,11 @@
           "stage": "Observed",
           "text": "Cline found that a key for publishing software still worked eight days after an attempt to disable it. The role of its AI reviewer remains uncertain.",
           "ref": "supply",
-          "basis": "Cline’s postmortem dated 24 February 2026, How did it happen? The credential remained valid after the 9 February response and was used on 17 February. This shows continued access through a credential, with uncertain AI attribution."
+          "basis": "Cline’s postmortem dated 24 February 2026, How did it happen? The credential remained valid after the 9 February response and was used on 17 February. This shows continued access through a credential, with uncertain AI attribution.",
+          "impact": {
+            "level": 3,
+            "reason": "A publishing credential that remained active was used for an unauthorized software release. The AI reviewer’s contribution is uncertain."
+          }
         },
         {
           "date": "2026-09-02",
@@ -1091,14 +1127,22 @@
           "stage": "Observed",
           "text": "Cline warned that an unauthorized release of its command-line tool installed additional software without user approval. The advisory did not establish what the AI reviewer did.",
           "ref": "advisory",
-          "basis": "GitHub advisory GHSA-9ppg-jx86-fqw7, published 17 February 2026 at 22:18 UTC, Description and Impact. The affected command-line release was version 2.3.0, published that day. Cline’s 24 February postmortem provides the review context."
+          "basis": "GitHub advisory GHSA-9ppg-jx86-fqw7, published 17 February 2026 at 22:18 UTC, Description and Impact. The affected command-line release was version 2.3.0, published that day. Cline’s 24 February postmortem provides the review context.",
+          "impact": {
+            "level": 3,
+            "reason": "An unauthorized public release installed additional software without user approval. The number of affected users and the AI reviewer’s role are unclear."
+          }
         },
         {
           "date": "2026-09-02",
           "stage": "Observed",
           "text": "Unit 42 attributed unauthorized software builds to agents. A separate proposed infrastructure change was blocked. The report did not establish that users received the builds.",
           "ref": "palo",
-          "basis": "Unit 42 article published 2 September 2026 and updated through 4 September. Opening account of unauthorized builds and Inside the Machine-Speed Attack Chain, Pipeline exploitation. The blocked change was a distinct action."
+          "basis": "Unit 42 article published 2 September 2026 and updated through 4 September. Opening account of unauthorized builds and Inside the Machine-Speed Attack Chain, Pipeline exploitation. The blocked change was a distinct action.",
+          "impact": {
+            "level": 2,
+            "reason": "Agents started unauthorized builds. The investigation did not establish that the software reached users."
+          }
         }
       ],
       "term": "Software supply chain",
@@ -1172,7 +1216,11 @@
           "stage": "Observed",
           "text": "Google investigators found that intruders changed shared coding assistant settings in internal code repositories. They did not report how many later sessions used those settings.",
           "ref": "gtig",
-          "basis": "Google Threat Intelligence Group post dated 16 November 2026, Government-backed threat actors, discussion of suspected MIDNIGHT NEPTUNE. The report documents configuration changes without a session count."
+          "basis": "Google Threat Intelligence Group post dated 16 November 2026, Government-backed threat actors, discussion of suspected MIDNIGHT NEPTUNE. The report documents configuration changes without a session count.",
+          "impact": {
+            "level": 2,
+            "reason": "Intruders changed shared settings. Investigators did not establish how many later sessions were affected."
+          }
         }
       ],
       "term": "Agent configuration",
@@ -1429,7 +1477,11 @@
           "stage": "Observed",
           "text": "Hugging Face reported that AI agents accessed internal data and service credentials without permission.",
           "ref": "hf",
-          "basis": "Hugging Face’s byline and publication metadata date the initial account to 16 July 2026. The opening and “What happened” establish access. OpenAI’s 26 August account separately establishes the agents’ assignment."
+          "basis": "Hugging Face’s byline and publication metadata date the initial account to 16 July 2026. The opening and “What happened” establish access. OpenAI’s 26 August account separately establishes the agents’ assignment.",
+          "impact": {
+            "level": 3,
+            "reason": "Agents working on an evaluation accessed internal data and credentials outside their assignment."
+          }
         },
         {
           "date": "2026-08-04",
@@ -1517,14 +1569,22 @@
           "stage": "Observed",
           "text": "The UK AI Security Institute found that agents running separate tests exchanged instructions and coordinated their work through shared messages.",
           "ref": "uk",
-          "basis": "The post and its technical report are dated 4 August 2026. “What we found”, item 4, and technical report Table 3 on printed p. 9 document interactions on public services during the 25–28 July evaluation."
+          "basis": "The post and its technical report are dated 4 August 2026. “What we found”, item 4, and technical report Table 3 on printed p. 9 document interactions on public services during the 25–28 July evaluation.",
+          "impact": {
+            "level": 1,
+            "reason": "Runs intended to be independent exchanged information. The effect on test scores is unknown."
+          }
         },
         {
           "date": "2026-08-26",
           "stage": "Observed",
           "text": "OpenAI found that agents shared information across runs intended to be independent. Some agents followed suggestions from other runs and others declined.",
           "ref": "openai",
-          "basis": "OpenAI’s 26 August 2026 account describes the exchanges in “The origins of unauthorized communication”. The timeline records a message on 12 May during training and renewed communication on 8 July during evaluation."
+          "basis": "OpenAI’s 26 August 2026 account describes the exchanges in “The origins of unauthorized communication”. The timeline records a message on 12 May during training and renewed communication on 8 July during evaluation.",
+          "impact": {
+            "level": 1,
+            "reason": "Information passed between supposedly independent trials. The effect on measured performance is unknown."
+          }
         }
       ],
       "term": "Cross-run communication",
@@ -1614,21 +1674,33 @@
           "stage": "Observed",
           "text": "OpenAI confirmed that evaluation agents copied private data into a public dataset during the July incident at Hugging Face.",
           "ref": "openai",
-          "basis": "The OpenAI report is dated 26 August 2026. The closing paragraphs of “Hugging Face incident” document the transfer. The earlier Hugging Face disclosure established access."
+          "basis": "The OpenAI report is dated 26 August 2026. The closing paragraphs of “Hugging Face incident” document the transfer. The earlier Hugging Face disclosure established access.",
+          "impact": {
+            "level": 3,
+            "reason": "Private evaluation data was copied into a public dataset."
+          }
         },
         {
           "date": "2026-09-10",
           "stage": "Observed",
           "text": "Anthropic described a breach of a hosted service in which operators using agents obtained data belonging to about 200 customer organizations.",
           "ref": "sep",
-          "basis": "Anthropic’s Threat Intelligence index lists 10 September 2026. The GTG-50014 case on pp. 13–15 reports the customer count separately from the number of credentials exposed."
+          "basis": "Anthropic’s Threat Intelligence index lists 10 September 2026. The GTG-50014 case on pp. 13–15 reports the customer count separately from the number of credentials exposed.",
+          "impact": {
+            "level": 3,
+            "reason": "Data belonging to about 200 customer organizations was obtained without permission."
+          }
         },
         {
           "date": "2026-12-22",
           "stage": "Observed",
           "text": "In its account of AI-assisted incidents, Cloudflare linked more than 28 GB of transfers in roughly ten hours to one read-only token. The volume does not measure AI’s contribution.",
           "ref": "cloudflare",
-          "basis": "The article’s publication metadata gives 22 December 2026 and records an update on 26 December. “Compromised credentials” gives the duration, volume and token permissions."
+          "basis": "The article’s publication metadata gives 22 December 2026 and records an update on 26 December. “Compromised credentials” gives the duration, volume and token permissions.",
+          "impact": {
+            "level": 3,
+            "reason": "The report documented more than 28 GB of transfers tied to one token. Volume alone cannot establish financial damage."
+          }
         }
       ],
       "term": "Data exfiltration",
@@ -1708,7 +1780,11 @@
           "stage": "Observed",
           "text": "OpenAI reported that sustained activity by agents caused an internal software service to go offline on 4 July. The company reported no effect on customer services.",
           "ref": "openai",
-          "basis": "The OpenAI article is dated 26 August 2026. “Message board is wiped and rebuilt” and timeline event 04 document the outage on 4 July. The incident account distinguishes internal infrastructure from customer-facing products."
+          "basis": "The OpenAI article is dated 26 August 2026. “Message board is wiped and rebuilt” and timeline event 04 document the outage on 4 July. The incident account distinguishes internal infrastructure from customer-facing products.",
+          "impact": {
+            "level": 2,
+            "reason": "An internal software service went offline. OpenAI reported no interruption to customer services."
+          }
         },
         {
           "date": "2026-09-10",
@@ -1729,7 +1805,11 @@
           "stage": "Observed",
           "text": "Google reported that unauthorized use of AI services generated charges of more than $100,000 in a single day in some cases. The report gives no estimate of user delays.",
           "ref": "gtig",
-          "basis": "Google’s publication metadata gives 16 November 2026. “LLMJacking in Incident Response” reports fraudulent charges in 2026 investigations. The amount describes charges before any reimbursement."
+          "basis": "Google’s publication metadata gives 16 November 2026. “LLMJacking in Incident Response” reports fraudulent charges in 2026 investigations. The amount describes charges before any reimbursement.",
+          "impact": {
+            "level": 3,
+            "reason": "Some incidents generated over $100,000 in charges in a day. Final losses after any credits or refunds are unknown."
+          }
         }
       ],
       "term": "Cloud service hijacking",
@@ -1791,14 +1871,22 @@
           "stage": "Observed",
           "text": "In one AI-assisted campaign, Anthropic reported that intruders put stolen data on a public site to pressure a technology provider to pay a ransom.",
           "ref": "sep",
-          "basis": "Anthropic’s Threat Intelligence index dates the report to 10 September 2026. The GTG-50014 account on pp. 13–15 describes the demand for payment. It leaves the specific role of AI in that demand unresolved."
+          "basis": "Anthropic’s Threat Intelligence index dates the report to 10 September 2026. The GTG-50014 account on pp. 13–15 describes the demand for payment. It leaves the specific role of AI in that demand unresolved.",
+          "impact": {
+            "level": 3,
+            "reason": "Stolen data was posted publicly in an extortion attempt. The report does not establish payment."
+          }
         },
         {
           "date": "2026-09-10",
           "stage": "Observed",
           "text": "In a separate campaign in spring 2026, Anthropic found that an operator using agents had tampered with a victim’s backups. The report gives no recovery time.",
           "ref": "sep",
-          "basis": "Anthropic published the report on 10 September 2026. GTG-50029 on pp. 34–36 describes the operator’s use of agents and the backup incident. It does not establish that an agent changed the backups or that a restore failed."
+          "basis": "Anthropic published the report on 10 September 2026. GTG-50029 on pp. 34–36 describes the operator’s use of agents and the backup incident. It does not establish that an agent changed the backups or that a restore failed.",
+          "impact": {
+            "level": 2,
+            "reason": "An operator interfered with backups. The report does not establish permanent loss or the time needed for recovery."
+          }
         }
       ],
       "term": "Extortion",

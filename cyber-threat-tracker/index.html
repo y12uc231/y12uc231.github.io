@@ -16,8 +16,8 @@
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/portfolio.css">
-<link rel="stylesheet" href="tracker.css?v=6">
-<script type="module" src="app.js?v=6"></script>
+<link rel="stylesheet" href="tracker.css?v=7">
+<script type="module" src="app.js?v=7"></script>
 </head>
 <body>
 <a class="skip" href="#explorer">Skip to results</a>
@@ -32,6 +32,7 @@
 <a href="#about" data-page="about">About</a>
 </nav>
 <div id="actions"></div>
+<button type="button" id="report-link" aria-haspopup="dialog" aria-controls="incident-dialog">Report a cyber incident</button>
 </div></header>
 <main>
 <section id="hero"><div class="narrow hero-in">
@@ -54,19 +55,43 @@
 </div></footer>
 <template id="about-page">
 <article class="about">
-<h2>Why we built it</h2>
-<p>Security teams publish accounts of what happened during an incident. Machine learning researchers often study similar behavior in a controlled experiment. The challenge is figuring out whether a defense that worked in the lab would have prevented the incident. The tracker brings the reports and experiments together so readers can compare what happened with what researchers actually tested.</p>
-<p>Consider an AI assistant that retrieves an invoice. An accountant may have permission to read several customers’ invoices, while each customer should see only their own. A safeguard that blocks every request would protect the records but leave the accountant unable to work. The entry on <a href="#tracker?item=B2">access to private records</a> shows how to test both sides of that problem.</p>
 <h2>How to read a threat vector</h2>
-<p>A threat vector is the route through which a security problem can arise. For example, an email can carry instructions that an AI assistant mistakes for the user’s request. Open <a href="#tracker?item=E1">this example</a> to see the route, how AI is involved and what could go wrong.</p>
-<p>The <strong>stage</strong> tells you how far the evidence goes for that particular use of AI. Each date is the earliest report of that stage in this collection. A dash means we have no dated report for it. A real incident can come to light before a lab demonstration.</p>
-<div class="stage-key"></div>
-<p>The <strong>safeguard</strong> has its own assessment. For example, a vector can be observed in a real system while its proposed safeguard still awaits testing. The tracker lists those gaps first. The <a href="#glossary">glossary</a> explains security terms, and the <a href="#method">methods page</a> describes how we assess the evidence.</p>
-<h2>Contributing to the project</h2>
-<p>I’m writing a research paper about the tracker and welcome collaborators. If you know of a missing incident, a relevant study or a better way to test a safeguard, <a href="mailto:spkrishnaofficial@gmail.com?subject=Cyber%20Threat%20Tracker">get in touch</a>. An entry ID and a link to the original source are especially helpful.</p>
+<p>A threat vector is a route to a security failure. Here, an AI assistant can request invoices through a billing app. Switch users to see whose records it should be allowed to read.</p>
+<figure class="access-demo" aria-labelledby="demo-title">
+  <div class="demo-controls"><strong id="demo-title">Who is the assistant helping?</strong>
+    <div class="demo-options" role="group" aria-label="Choose a user">
+      <button type="button" data-role="customer" aria-pressed="true">Customer</button>
+      <button type="button" data-role="accountant" aria-pressed="false">Accountant</button>
+    </div>
+  </div>
+  <div class="demo-picture" aria-hidden="true"></div>
+  <figcaption aria-live="polite"></figcaption>
+</figure>
+<div class="example-assessment"></div>
+<p>The <strong>stage</strong> tells you what investigators documented. The <strong>impact</strong> describes the reported consequences. The <strong>safeguard</strong> shows what evidence supports a defense. A real incident can have a recommended safeguard that still needs testing.</p>
+<details class="about-stages"><summary>What the four stages mean</summary><div class="stage-key"></div></details>
+<p class="about-links"><a href="#tracker?item=B2">Read the incident report and evidence →</a> <a href="#glossary">Glossary</a> <a href="#method">Methods</a></p>
+<h2>Contribute</h2>
+<p>I’m writing a paper about the tracker. If you’d like to collaborate or suggest a study or incident, <a href="mailto:spkrishnaofficial@gmail.com?subject=Cyber%20Threat%20Tracker">get in touch</a>.</p>
 <a class="return-link" href="#tracker">Explore the tracker →</a>
 </article>
 </template>
+<dialog id="incident-dialog" aria-labelledby="report-title">
+<div class="dialogtools"><button type="button" aria-label="Close incident form" id="report-close" class="icon dismiss">×</button></div>
+<form id="report-form" method="dialog" autocomplete="off">
+<h2 id="report-title">Report a cyber incident</h2>
+<p>Suggest an incident involving AI for the tracker. The author will review your email before adding anything to the site.</p>
+<p class="report-note">Share only public information. Leave out personal details, passwords, private logs and confidential files. This form is for research contributions, not emergency response.</p>
+<label for="report-text">What happened, and how was AI involved?</label>
+<textarea id="report-text" rows="5" maxlength="650" required placeholder="A few sentences are enough. Include a tracker ID if you know it."></textarea>
+<label for="report-source">Public source <span>(optional)</span></label>
+<input type="url" id="report-source" inputmode="url" maxlength="400" pattern="https?://.+" title="Enter a public http or https URL" placeholder="https://">
+<p class="report-to">Your email app will open a draft to <strong id="report-address">spkrishnaofficial@gmail.com</strong>. Review it and press Send in your email app.</p>
+<div class="report-buttons"><button class="btn strong" type="submit">Open email draft</button><button class="btn" type="button" id="copy-report">Copy report</button></div>
+<div id="report-feedback" role="status" aria-live="polite"></div>
+<textarea aria-label="Report to copy" id="manual-report" rows="6" hidden readonly></textarea>
+</form>
+</dialog>
 <dialog id="detail" aria-labelledby="dialog-title"></dialog>
 <div id="toast" class="notice" role="status"></div>
 </body>

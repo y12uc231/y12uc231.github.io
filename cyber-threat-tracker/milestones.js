@@ -62,3 +62,29 @@ export function byPriority(a,b){
   return priority(a)-priority(b)||stages.indexOf(b.status)-stages.indexOf(a.status)||
     b.history.at(-1).date.localeCompare(a.history.at(-1).date)||a.id.localeCompare(b.id);
 }
+
+// A transparent editorial rating of consequences in a specific report. It never
+// changes an evidence stage or assigns severity to an unobserved scenario.
+export const impactScale=[
+  ['Limited','A documented effect confined to a task or evaluation, without established external loss.'],
+  ['Moderate','A bounded disclosure, an unauthorized change, or an interruption to an internal service.'],
+  ['High','Privileged or cross-system access, public dissemination, widespread exposure or substantial charges.'],
+  ['Critical','A major service outage, permanent loss of essential data or severe physical harm.']
+];
+export function impact(t){
+  const event=t.history.filter(e=>e.stage==='Observed'&&e.impact)
+    .sort((a,b)=>b.impact.level-a.impact.level||b.date.localeCompare(a.date))[0];
+  const level=event?.impact.level??null;
+  if(level)return {level,label:impactScale[level-1][0],reason:event.impact.reason,event};
+  const observed=t.status==='Observed';
+  return {level:null,label:observed?'Unknown':'No field outcome',
+    reason:observed?'The report establishes the activity but does not establish its consequences.':
+    'No confirmed outcome in a real system is recorded for this entry. The tracker does not score hypothetical damage.'};
+}
+export function byImpact(a,b,lowFirst=false){
+  const x=impact(a).level,y=impact(b).level;
+  if(x===y)return byPriority(a,b);
+  if(x===null)return 1;
+  if(y===null)return -1;
+  return lowFirst?x-y:y-x;
+}

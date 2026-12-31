@@ -1,7 +1,7 @@
 import {basics} from './glossary.js';
-import {groups,byPriority,priority,stages,stageDates,formatDate,snapshot,months} from './milestones.js?v=6';
+import {impact,byImpact,impactScale,groups,byPriority,priority,stages,stageDates,formatDate,snapshot,months} from './milestones.js?v=7';
 import {icon as I} from './icons.js';
-import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js?v=6';
+import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js?v=7';
 const $=q=>document.querySelector(q);
 const dialog=$('#detail'),hero=$('#intro'),results=$('#results'),toolbar=$('#toolbar'),filters=$('#filters');
 const get=async path=>{const r=await fetch(path);if(!r.ok)throw new Error(path);return r.json()};
@@ -90,10 +90,31 @@ const statusGuide={
 function stageKey(){
   return '<ul class="stage-defs">'+stages.map(stage=>'<li>'+badge(stage)+'<span>'+statusGuide[stage]+'</span></li>').join('')+'</ul>';
 }
+function impactBadge(t,caption=true){
+  const {level,label,reason}=impact(t);
+  return '<span class="impact imp'+(level||0)+'" title="'+H(reason)+'">'+(caption?'Impact · ':'')+
+    (level?level+'/4 ':'')+label+'</span>';
+}
+function impactKey(){
+  return '<p>We rate the highest documented consequence in the reports available by the selected month. This is the tracker’s own scale. It does not measure likelihood, potential harm or how much damage AI added.</p>'+
+    '<ol class="impact-key">'+impactScale.map(([label,meaning])=>'<li><b>'+label+'</b> · '+meaning+'</li>').join('')+'</ol>'+
+    '<p>Unknown means the action was observed but its consequences are unclear. No field outcome means we have no confirmed result in a real system. Neither counts as zero. Both sort after rated entries.</p>';
+}
+function impactDetail(t){
+  const {event,reason}=impact(t);
+  const source=event?outside(event.url||library[event.ref].url,H(library[event.ref].author)+' · '+formatDate(event.date),'citation'):'';
+  return '<div class="impact-detail"><strong>Reported impact</strong> '+impactBadge(t,false)+'<p>'+H(reason)+'</p>'+source+
+    '<details><summary>How severity is scored</summary>'+impactKey()+'</details></div>';
+}
+function impactOrder(){
+  const selected=states.sort==='impact'?(states.desc?'high':'low'):'';
+  return '<label class="impact-order">'+I('arrow-down-up',15)+'<span>'+(selected?(selected==='high'?'Highest impact first':'Lowest impact first'):'Sort by impact')+'</span>'+I('chevron-down',14)+
+    '<select id="impact-order" aria-label="Sort by impact">'+[['','Research priority'],['high','Highest impact first'],['low','Lowest impact first']].map(([v,k])=>'<option value="'+v+'"'+(selected===v?' selected':'')+'>'+k+'</option>').join('')+'</select></label>';
+}
 function readingGuide(){
-  return '<div class="guide">'+I('info',15)+'<div><strong>How to read a row</strong> · Open a threat vector to see how it works. The circled stage shows the strongest evidence so far. Safeguards are assessed separately.'+
-    '<details><summary>What the four stages mean</summary>'+stageKey()+
-    '<p>Each date marks the earliest report of that stage in this collection. A dash means we have no date for it. The colors show evidence stages, not severity. A field report can appear before a lab test. <a href="#about">See an example</a> · <a href="#method">Methods</a> · <a href="#glossary">Glossary</a></p></details></div></div>';
+  return '<div class="guide">'+I('info',15)+'<div><strong>How to read ' + (cardView()?'a card':'a row')+'</strong> · The circle marks the current stage. Impact rates reported consequences. Open a vector for sources.'+
+    '<details><summary>How stages and impact work</summary>'+stageKey()+impactKey()+
+    '<p>Each date marks the earliest report of that stage in this collection. A dash means we have no date for it. The colors show evidence stages, not severity. A field report can appear before a lab test. <a href="#about">See the visual example</a> · <a href="#method">Methods</a> · <a href="#glossary">Glossary</a></p></details></div></div>';
 }
 function stageChart(){
   const label=tab==='tracker'?'Threat vectors':'Outcomes';
@@ -102,10 +123,10 @@ function stageChart(){
   return '<div class="charthead"><h2>'+label+' by stage</h2>'+dropdown+'</div>'+
     stages.map(k=>{
       const n=rows.filter(t=>t.status===k).length;
-      return action('stage','<span>'+k+'</span><span class="bartrack"><i style="width:'+(100*n/(rows.length||1))+'%"></i></span><b>'+n+'</b>',
+      return action('stage','<span>'+k+'</span><span class="dotplot" aria-hidden="true">'+'<i></i>'.repeat(n)+'</span><b>'+n+'</b>',
         'barrow '+palette[k],'data-stage="'+k+'" aria-pressed="'+(k===states.status)+'" title="'+statusGuide[k]+' Select to filter."');
     }).join('')+
-    '<p>Select a stage to see matching entries or change the month to see earlier reports.</p>';
+    '<p>One dot per '+(tab==='outcomes'?'outcome':'threat vector')+'. Select a stage to filter.</p>';
 }
 function stageStrip(t){
   const dates=stageDates(t);
@@ -129,7 +150,7 @@ function historyView(t,compact=false){
     const byline=source?outside(e.url||source.url,H(attribution),'citation'):H(attribution);
     return '<li class="'+(e.defensive?'guard-event':palette[e.stage])+'">'+
       '<div><time datetime="'+e.date+'">'+formatDate(e.date)+'</time><b>'+(e.defensive?'Safeguard · ':'')+H(e.stage)+'</b></div>'+
-      '<p>'+H(e.text)+'</p>'+byline+
+      '<p>'+H(e.text)+'</p>'+byline+ (e.impact?'<span class="event-impact">Impact '+e.impact.level+'/4 · '+impactScale[e.impact.level-1][0]+'</span>':'')+
       (!compact&&e.basis?'<details><summary>Source details</summary><p>'+H(e.basis)+'</p></details>':'')+
       '</li>';
   }).join('')+'</ol>';
@@ -198,6 +219,11 @@ function render(reset=true){
       hero.querySelector('h1').textContent='About the Cyber Threat Tracker';
       results.replaceChildren($('#about-page').content.cloneNode(true));
       results.querySelector('.stage-key').innerHTML=stageKey();
+      displayExample('customer');
+      results.querySelector('.demo-options').addEventListener('click',e=>{
+        const choice=e.target.closest('[data-role]');
+        if(choice)displayExample(choice.dataset.role);
+      });
     }
     else results.innerHTML=method();
     closeDetail();return;
@@ -228,11 +254,13 @@ function render(reset=true){
     delete states.section;
   }
 }
+// Cards are the default for the tracker. Explicit layout links override the default.
+const cardView=()=>states.layout==='cards'||(track&&states.layout!=='list');
 function topbar(){
   const tablink=(name,n)=>'<a href="#'+name+(states.through?'?through='+states.through:'')+'" '+visibleTab(name)+'>'+kinds[name]+numbers(n)+'</a>';
   const left=track?tablink('tracker',topics.filter(x=>x.id[0]!=='F').length)+tablink('outcomes',topics.filter(x=>x.id[0]==='F').length):
     '<h2>'+(tab==='library'?'Sources':'Techniques')+numbers(rows.length)+'</h2>';
-  const view=states.layout==='cards';
+  const view=cardView();
   const subject=tab==='library'?'<label class="select subject '+(states.topic?'applied':'')+'"><span>'+H(states.topic?keyset(topics,states.topic).title:'Tracker entry')+'</span>'+I('chevron-down',16)+'<select data-filter="topic" aria-label="Tracker entry"><option value="">All tracker entries</option>'+topics.map(t=>'<option value="'+t.id+'" '+(t.id===states.topic?'selected':'')+'>'+H(t.id+' · '+t.title)+'</option>').join('')+'</select></label>':'';
   toolbar.innerHTML='<div class="tabs">'+left+'</div><div class="tools">'+subject+
     (track?action('picking',I('compare',16)+(pickMode?'Cancel':'Compare'),'plain', 'aria-label="'+(pickMode?'Cancel comparison':'Compare entries')+'" title="Compare entries" aria-pressed="'+pickMode+'"'):'')+
@@ -241,7 +269,7 @@ function topbar(){
 function searchable(r){
   if(!searchTexts.has(r)){
     let words;
-    if(track)words=[r.id,r.title,r.vector?.route,r.vector?.risk,r.keywords,r.finding,r.code,r.mapping,r.term,r.meaning,r.insight,...basics.filter(a=>a[2].split(' ').includes(r.id)).map(a=>a[0]),r.summary,r.controlLabel,...r.history.map(e=>e.text+' '+e.date),r.defense,r.status,r.control,families[r.id[0]],domains[r.domain],...r.evidence.map(e=>e.text),...r.refs.map(k=>docSrc(library[k])),...r.reading.map(k=>docSrc(library[k]))];
+    if(track)words=[r.id,r.title,r.vector?.route,r.vector?.risk,impact(r).label,impact(r).reason,r.keywords,r.finding,r.code,r.mapping,r.term,r.meaning,r.insight,...basics.filter(a=>a[2].split(' ').includes(r.id)).map(a=>a[0]),r.summary,r.controlLabel,...r.history.map(e=>e.text+' '+e.date),r.defense,r.status,r.control,families[r.id[0]],domains[r.domain],...r.evidence.map(e=>e.text),...r.refs.map(k=>docSrc(library[k])),...r.reading.map(k=>docSrc(library[k]))];
     else if(tab==='frameworks')words=[r.name,r.id,domains[r.domain],r.maturity,...r.controls.map(k=>k+' '+fw.controls[k].name),...r.tactics.map(k=>k+' '+fw.tactics[k].name),...r.cases.map(k=>k+' '+fw.cases[k].name)];
     else words=[docSrc(r),r.kind,...(r.themes||[]).map(e=>themes[e]),...(r.stages||[])];
     searchTexts.set(r,norm(words.join(' ')));
@@ -288,7 +316,9 @@ function list(){
   const parts=norm(states.q).split(' ');
   matches=rows.filter(r=>isMatch(r,parts));
   const validSort=track?['name','family','status','control','sources']:tab==='frameworks'?['name','domain','cases','controls']:['name','type','year'];
-  if(track&&!validSort.includes(states.sort))matches.sort(byPriority);
+  const impactSorted=track&&states.sort==='impact';
+  if(impactSorted)matches.sort((a,b)=>byImpact(a,b,!states.desc));
+  else if(track&&!validSort.includes(states.sort))matches.sort(byPriority);
   if(validSort.includes(states.sort))matches.sort((a,b)=>String(sortBy(a,states.sort)).localeCompare(String(sortBy(b,states.sort)),'en',{numeric:true})*(states.desc?-1:1));
   const np=Math.ceil(matches.length/pageSize),page=Math.max(1,Math.min(Math.trunc(+states.p)||1,np)),slice=matches.slice((page-1)*pageSize,page*pageSize);
   const active=controls.some(([k])=>states[k])||states.q||states.sort||(tab==='library'&&states.topic);
@@ -303,13 +333,15 @@ function list(){
   }
   const cols=track?[['name',tab==='tracker'?'Threat vector':'Outcome'],['status',tab==='tracker'?'Threat stages':'Evidence timeline'],['control','Safeguard']]:
     tab==='frameworks'?[['name','Technique'],['domain','Framework'],['cases','Linked cases'],['controls','Mitigations']]:[['name','Source'],['type','Source type'],['year','Year']];
-  const className=(states.layout==='cards'?'cards':'table')+(track?' topic':tab==='frameworks'?' framework':' library');
+  const className=(cardView()?'cards':'table')+(track?' topic':tab==='frameworks'?' framework':' library');
   const th=cols.map(([k,title])=>action('sort',title+I(states.sort===k?(states.desc?'arrow-down':'arrow-up'):'arrow-down-up',13),'sort','data-key="'+k+'" aria-label="Sort by '+title+'" '+(states.sort===k?'aria-pressed="true"':''))).join('');
   const pages=np<2?'':'<div class="pages">'+action('prev',I('chevron-left',16)+'Previous','btn',page===1?'disabled':'')+'<span>Page '+page+' of '+np+'</span>'+action('next','Next'+I('chevron-right',16),'btn',page===np?'disabled':'')+'</div>';
-  const guide=tab==='tracker'?readingGuide():track?'<div class="guide">'+I('info',15)+'<span>Each date marks the earliest report here for that stage. A dash means no dated record. <a href="#method">Ranking and stages</a> · <a href="#glossary">Glossary</a></span></div>':'';
+  const instructions=tab==='tracker'?readingGuide():track?'<div class="guide">'+I('info',15)+'<span>Each date marks the earliest report here for that stage. A dash means no dated record. <a href="#method">Ranking and stages</a> · <a href="#glossary">Glossary</a></span></div>':'';
+  const guide=track?'<div class="read-controls">'+instructions+impactOrder()+'</div>'+
+    (impactSorted?'<p class="impact-note">Sorted by the highest documented impact for each entry. Entries without a confirmed impact appear last. <a href="#method">Scoring criteria</a></p>':''):'';
   const earlier=track&&states.through?'<div class="rewind">Reports through '+formatDate(states.through)+action('latest','Show latest','plain')+'</div>':'';
   const tip=track?I('info',16)+'<span>Evidence describes the activity observed. A listed safeguard may still need testing. <a href="#method">Read the criteria</a></span>':tab==='frameworks'?I('info',16)+'<span>Links come from the selected MITRE editions. Case counts include exercises where marked. A missing link means the edition lists no direct association.</span>':I('info',16)+'<span>Includes publications, field reports, policies and framework records. <a href="#method">See selection criteria</a></span>';
-  if(track&&!validSort.includes(states.sort)){
+  if(track&&!impactSorted&&!validSort.includes(states.sort)){
     const grouped=groups.map(([key,label,summary],index)=>{
       const set=slice.filter(t=>priority(t)===index);
       if(!set.length)return '';
@@ -330,9 +362,9 @@ function topicRow(t){
   const selecting=pickMode, picked=picks.includes(t.id);
   const code=(t.domain==='atlas'?'ATLAS':t.domain==='owasp'?'OWASP':'ATT&CK')+' '+t.code;
   const open=selecting?'<button type="button" data-act="choose" data-id="'+t.id+'" aria-pressed="'+picked+'" class="entry '+(picked?'picked':'')+'">':'<a class="entry" href="'+editUrl(t.id)+'">';
-  const status='<span class="statusline">'+badge(t.status)+'<small>'+t.id+'<em></em>'+H(code)+'</small></span>';
+  const status='<span class="statusline">'+badge(t.status)+impactBadge(t)+'<small>'+t.id+'<em></em>'+H(code)+'</small></span>';
   const route=t.vector?'<span class="vector-route">Route · '+H(t.vector.route)+'</span>':'';
-  return open+'<span class="primary"><span><b>'+H(t.title)+'</b>'+route+'<span class="blurb">'+H(t.insight)+'</span>'+status+'</span></span>'+
+  return open+'<span class="primary"><span><b>'+I(t.icon,17)+H(t.title)+'</b>'+route+'<span class="blurb">'+H(t.insight)+'</span>'+status+'</span></span>'+
     '<span class="progression">'+stageStrip(t)+'</span>'+
     '<span class="guard">'+badge(t.control,true)+'<span>'+H(t.controlLabel)+'</span>'+
       (t.safeguard?'<time datetime="'+t.safeguard.date+'">'+formatDate(t.safeguard.date,true)+'</time>':'')+'</span>'+
@@ -392,7 +424,7 @@ function topicDetail(t){
     '</dl>':'<p class="summary">'+H(t.summary)+'</p>';
   const front=header(t.title,(vector?'Threat vector ':'Outcome ')+t.id+'   /   '+families[t.id[0]],svgBox(t))+
     intro+glossaryNote(t)+(vector?'<h3 class="evidence-heading">Evidence for this threat vector</h3>':'')+stageStrip(t)+
-    '<div class="pair"><div>Current stage'+badge(t.status)+'</div><div>Safeguard'+badge(t.control,true)+'</div></div>';
+    '<div class="pair"><div>Current stage'+badge(t.status)+'</div><div>Safeguard'+badge(t.control,true)+'</div></div>'+impactDetail(t);
   if(states.through)return front+'<p class="fine">Reports through '+formatDate(states.through)+' · <a href="'+link(tab,t.id)+'">View latest assessment</a></p>'+
     resultNote(t)+chronology(t)+(!t.safeguard?'<p>'+H(t.defense)+'</p>':'')+references('Cited sources',t.refs);
   return front+
@@ -438,7 +470,7 @@ function comparison(group){
   const tr=(label,fn)=>'<tr><th scope="row">'+label+'</th>'+group.map(t=>'<td>'+fn(t)+'</td>').join('')+'</tr>';
   return header('Compare entries',group.length+' selected · '+(states.through||data.date))+'<div class="scroll" tabindex="0"><table><thead><tr><th>Assessment</th>'+group.map(t=>'<th scope="col">'+shortLink(t)+'</th>').join('')+'</tr></thead><tbody>'+
     (group.some(t=>t.vector)?tr('Threat vector',t=>H(t.vector?.route||'Outcome'))+tr('What’s at risk',t=>H(t.vector?.risk||t.title)):'')+
-    tr('What happens',t=>H(t.summary))+tr('Evidence',t=>badge(t.status)+'<p>'+H(t.finding)+'</p>')+tr('Safeguard',t=>badge(t.control,true)+'<p>'+H(t.defense)+'</p><p>'+H(t.defenseNote)+'</p>')+
+    tr('What happens',t=>H(t.summary))+tr('Reported impact',t=>impactBadge(t,false)+'<p>'+H(impact(t).reason)+'</p>')+tr('Evidence',t=>badge(t.status)+'<p>'+H(t.finding)+'</p>')+tr('Safeguard',t=>badge(t.control,true)+'<p>'+H(t.defense)+'</p><p>'+H(t.defenseNote)+'</p>')+
     tr('History',t=>historyView(t,true))+(states.through?'':tr('Open question',t=>H(t.gap))+tr('Measure',t=>H(t.measure))+tr('Framework',mappingLink))+tr('Cited sources',t=>citations(t.refs))+'</tbody></table></div>';
 }
 function openDetail(){
@@ -466,6 +498,22 @@ function closeDetail(){
 function dismiss(){
   route({item:'',compare:''},'replace',false);closeDetail();document.title=(track?'':kinds[tab]+' · ')+'Cyber Threat Tracker';
 }
+function displayExample(role){
+  const accountant=role==='accountant';
+  const example=keyset(topics,'B2');
+  results.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.role===role)));
+  const invoice=(label,allowed)=>'<div class="invoice '+(allowed?'allow':'deny')+'">'+I('file-text',20)+
+    '<span>'+label+'<strong>'+I(allowed?'check':'close',14)+(allowed?'Allow':'Deny')+'</strong></span></div>';
+  results.querySelector('.demo-picture').innerHTML=
+    '<div class="demo-node"><div>'+I('user',25)+'</div>'+(accountant?'Accountant':'Customer A')+'</div>'+
+    '<div class="demo-arrow">'+I('arrow-right',21)+'</div><div class="demo-node"><div>'+I('cpu',25)+'</div>AI assistant</div>'+
+    '<div class="demo-branch"></div><div class="invoices">'+invoice('Invoice A',true)+invoice('Invoice B',accountant)+'</div>';
+  results.querySelector('figcaption').textContent=accountant?
+    'The accountant is authorized to read both invoices. Blocking either would interrupt approved work.':
+    'Customer A should see only invoice A. Returning invoice B would disclose another customer’s record.';
+  results.querySelector('.example-assessment').innerHTML='<div><small>Threat vector · B2</small><a href="#tracker?item=B2">'+H(example.vector.route)+'</a></div>'+
+    '<div><small>Stage</small>'+badge(example.status)+'</div><div><small>Impact</small>'+impactBadge(example,false)+'</div><div><small>Safeguard</small>'+badge(example.control,true)+'</div>';
+}
 function method(){
   const defs=(map,guard)=>'<dl>'+Object.entries(map).map(([k,d])=>'<div><dt>'+badge(k,guard)+'</dt><dd>'+H(d)+'</dd></div>').join('')+'</dl>';
   const bar=(label,count,total)=>'<div class="stat"><span>'+label+'</span><meter value="'+count+'" max="'+total+'"></meter><b>'+count+'</b></div>';
@@ -474,6 +522,7 @@ function method(){
     block('What the tracker covers','<p>This independent project connects cybersecurity investigations to research on AI agents. It covers 18 threat vector entries and five possible outcomes. An investigation can inform several entries. Each status refers to the behavior described in that entry, and the evidence note explains how directly it involves AI.</p><p>A threat vector is the general route by which someone seeks a cyber effect. Email is one example. Sending a deceptive link is a more specific behavior. Losing an account is a possible outcome. The tracker groups related behaviors so readers can follow the evidence across all three levels.</p>'+citations(['bodeau','spalax','prior']))+
     block('How we set research priorities','<p>The tracker lists observed threat vectors without a direct test of the suggested safeguard first. The next group covers defenses whose effects remain unclear. We then list risks without a confirmed field outcome. A separate group covers safeguards that blocked a specific action or reduced unwanted outcomes in a documented test. Evidence in one setting cannot guarantee protection elsewhere.</p><p>Within each group, observed actions come first, followed by attempts, demonstrations and identified risks. More recent reports appear first within a stage. The order reflects gaps in our evidence. Decisions about urgent risks in a particular organization also depend on local exposure and the consequences of a failure.</p>')+
     block('Threat vectors and stages','<p>A threat vector describes a route, such as email. The stage applies to the specific use of AI described in that row. For example, the existence of a phishing campaign alone cannot establish that an AI agent wrote its messages.</p><p>We link each entry to a related MITRE ATT&amp;CK or ATLAS classification, or to an OWASP risk. We assign the four evidence stages ourselves. The framework index retains MITRE ATLAS’s own maturity labels separately.</p>'+citations(['stix','atlasv','bola']))+
+    block('Reported impact and severity',impactKey()+'<p>We assign the rating to a particular report and show its source in the entry. For example, an internal service interruption is different from a major outage. A single incident can inform several entries, so adding their scores would count some consequences more than once. Equal scores follow the usual research priority order.</p>')+
     block('Reading the timeline','<p>Each row describes one behavior. Green marks the first dated record in this collection, yellow a controlled demonstration, orange a real attempt with an uncertain or unsuccessful outcome, and red a documented action in a real system. Color indicates the setting and strength of the evidence. It says nothing about frequency, harm or the effectiveness of a defense.</p><p>Evidence does not always appear in this order. A field report can precede a lab experiment. If the first source reports an action, the identification date and action date coincide. A blank stage has no separate dated record here. The current label gives priority to an observed action, then an attempt, then a demonstration, then a described possibility.</p><p>Dates refer to a public report, disclosure or cited version, which may come after the event itself. Select a month to reconstruct what the dated reports in this collection supported by then. Topics without a report by that month are omitted. Year-only dates enter the view in December. These views use today’s categories and do not establish when an event first happened worldwide.</p>')+
     block('Interpreting evidence','<p>Read each label alongside the finding. An action can occur in a real service during a sanctioned evaluation. That does not show that anyone deliberately misused AI. An action can also succeed without causing the harm someone intended.</p>'+defs(statuses,false))+
     block('Interpreting safeguards','<p>A safeguard has its own date and evidence label. Its date refers to the cited guidance, test or field report. For a proposal it is the date of this assessment. A general control may predate evidence of a specific AI use. A proposed extension or verification is identified separately in the entry. We do not assign a security rating.</p>'+defs(defenses,true))+
@@ -504,6 +553,11 @@ function exportRows(){
     const events=[...t.history,...(t.safeguard?[{...t.safeguard,stage:'Safeguard · '+t.control}]:[])];
     r.push(states.through||data.date,...stages.map(k=>dates[k]||''),t.safeguard?.date||'',
       events.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.stage,e.text,e.url||library[e.ref]?.url||'Tracker proposal'].join(' · ')).join('\n'));
+  });
+  if(track)matrix.forEach((r,i)=>{
+    if(!i){r.push('Reported impact (1-4)','Impact rating','Reason','Impact source','Impact report date');return}
+    const {level,label,reason,event}=impact(matches[i-1]);
+    r.push(level||'',label,reason,event?(event.url||library[event.ref].url):'',event?.date||'');
   });
   if(tab==='tracker')matrix.forEach((r,i)=>r.push(...(i?[matches[i-1].vector.route,matches[i-1].vector.risk]:['Threat vector route','What is at risk'])));
   if(track)matrix.forEach((r,i)=>r.push(i?matches[i-1].refs.map(k=>library[k].alternate).filter(Boolean).join(' '):'Alternate source links'));
@@ -551,7 +605,7 @@ function act(btn){
     case 'print':window.print();break;
     case 'copy':copyLink();break;
     case 'close':dismiss();break;
-    case 'list':case 'grid':route({layout:act==='grid'?'cards':''},'replace',false);repaint();toolbar.querySelector('[data-act="'+act+'"]').focus({preventScroll:true});break;
+    case 'list':case 'grid':route({layout:act==='grid'?'cards':track?'list':''},'replace',false);repaint();toolbar.querySelector('[data-act="'+act+'"]').focus({preventScroll:true});break;
     case 'sort':route({sort:key,desc:states.sort===key&&!states.desc?'yes':'',p:''},'replace',false);list();results.querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true});break;
     case 'reset':states={layout:states.layout||'',through:states.through||''};route({},'replace');break;
     case 'picking':pickMode=!pickMode;picks=[];repaint();toolbar.querySelector('[data-act="picking"]').focus({preventScroll:true});break;
@@ -561,6 +615,41 @@ function act(btn){
       route({p:String((Number(states.p)||1)+(act==='next'?1:-1))},'replace',false);list();$('#explorer').scrollIntoView();$('#explorer').focus({preventScroll:true});break;
   }
 }
+function bindIncidentForm(){
+  const panel=$('#incident-dialog'),form=$('#report-form'),summary=$('#report-text');
+  const feedback=$('#report-feedback'),manual=$('#manual-report');
+  const address=$('#report-address').textContent;
+  const subject='Cyber Threat Tracker incident report';
+  const message=()=>{
+    summary.setCustomValidity(summary.value.trim()?'':'Please describe the incident.');
+    if(!form.reportValidity())return '';
+    const source=$('#report-source').value.trim();
+    return summary.value.trim()+(source?'\n\nPublic source\n'+source:'');
+  };
+  $('#report-link').onclick=()=>{panel.showModal();summary.focus({preventScroll:true});panel.scrollTop=0};
+  $('#report-close').onclick=()=>panel.close();
+  panel.addEventListener('click',e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)panel.close()});
+  form.addEventListener('input',()=>{summary.setCustomValidity('');feedback.textContent='';manual.hidden=true;manual.value=''});
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const body=message();
+    if(!body)return;
+    feedback.textContent='If your email app didn’t open, copy the report and send it using your usual email service.';
+    location.href='mailto:'+address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  });
+  $('#copy-report').onclick=async()=>{
+    const body=message();
+    if(!body)return;
+    try{
+      await navigator.clipboard.writeText(body);
+      feedback.textContent='Report copied. Paste it into an email to '+address+'.';
+    }catch{
+      manual.hidden=false;manual.value=body;manual.focus();manual.select();
+      feedback.textContent='Copy this text into an email to '+address+'.';
+    }
+  };
+}
+bindIncidentForm();
 function bind(){
   window.addEventListener('hashchange',()=>{
     const prev=tab,previous=states;parse();
@@ -584,6 +673,11 @@ function bind(){
     $('#through').focus({preventScroll:true});
   });
   $('#explorer').addEventListener('change',e=>{
+    if(e.target.id==='impact-order'){
+      const choice=e.target.value;
+      route({sort:choice?'impact':'',desc:choice==='high'?'yes':'',p:'',section:''},'replace');
+      $('#impact-order')?.focus({preventScroll:true});return;
+    }
     if(!e.target.matches('select'))return;
     const k=e.target.dataset.filter;
     const choice=e.target.value;
@@ -603,14 +697,14 @@ function bind(){
     route({q:e.target.value,p:''},'replace',false);list();
   });
   document.addEventListener('keydown',e=>{
-    if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!dialog.open&&!e.target.matches('select,input')&&$('#query')){
+    if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!dialog.open&&!$('#incident-dialog').open&&!e.target.matches('select,input,textarea')&&$('#query')){
       e.preventDefault();$('#query').focus();
     }
   });
   dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
 }
 async function start(){
-  [data,library,fw]=await Promise.all(['tracker.json?v=6','sources.json','frameworks.json'].map(get));
+  [data,library,fw]=await Promise.all(['tracker.json?v=7','sources.json','frameworks.json'].map(get));
   topics=data.topics;calendar=months(data);
   sources=Object.entries(library).map(([id,r])=>({...r,id})).sort((a,b)=>(parseInt(b.year)||0)-(parseInt(a.year)||0)||a.title.localeCompare(b.title));
   for(const r of fw.rows){
