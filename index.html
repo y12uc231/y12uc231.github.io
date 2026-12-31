@@ -11,13 +11,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/portfolio.css?v=d22eee774d">
+  <link rel="stylesheet" href="css/portfolio.css?v=b1b15d5099">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header wrap">
+  <header class="site-header wrap home-header">
     <a class="wordmark" href="#" aria-label="Satyapriya Krishna home">Satyapriya Krishna<span>.</span></a>
-    <div class="personal-links"><a class="tracker-link" href="/cyber-threat-tracker/">New Cybersecurity Threat Tracker</a></div>
+    <a class="tracker-link tracker-announcement" href="/cyber-threat-tracker/" aria-labelledby="tracker-news" aria-describedby="tracker-invite">
+      <span id="tracker-news"><span class="new-badge">New</span> Cybersecurity Threat Tracker</span>
+      <span id="tracker-invite">Explore 18 AI threats and see which defenses worked.</span>
+      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+    </a>
   </header>
   <main id="main">
     <section class="opening" aria-labelledby="opening-line">
@@ -210,17 +214,37 @@
 <!-- PUBLICATIONS END -->
     </section>
     <section id="working-papers" class="research narrow" aria-labelledby="working-papers-title">
-      <div class="section-heading"><h2 id="working-papers-title">Working papers</h2><div class="personal-links"><a class="tracker-link" href="/cyber-threat-tracker/">Cyber Threat Tracker</a></div></div>
+      <div class="section-heading" id="working-projects"><h2 id="working-papers-title">Working projects</h2></div>
       <div class="publication-list">
-        <article class="publication" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px;align-items:center">
+        <article class="publication project">
+          <div>
+            <h3><a class="tracker-link" href="/cyber-threat-tracker/">Cyber Threat Tracker</a></h3>
+            <div class="paper-meta">
+              <span>Interactive tool · 2026</span>
+              <a class="paper-resource" href="/cyber-threat-tracker/#library">Research library</a>
+              <a class="paper-resource" href="/cyber-threat-tracker/#method">Methods</a>
+            </div>
+            <div class="paper-details">
+              <p class="paper-authors"><strong>Satyapriya Krishna</strong></p>
+              <p class="paper-summary">The tracker connects reports of real cyber incidents with lab studies of AI agents. Explore 18 threat vectors, follow the evidence month by month, and see which safeguards have been tested and where gaps remain.</p>
+            </div>
+          </div>
+          <figure>
+            <a href="/cyber-threat-tracker/">
+              <img src="images/cyber-threat-tracker.png" alt="Cyber Threat Tracker showing threats by stage and a dated comparison of threats and safeguards" width="1088" height="863" loading="lazy">
+              <span class="project-caption">Explore the tracker <span aria-hidden="true">→</span></span>
+            </a>
+          </figure>
+        </article>
+        <article class="publication project">
           <div>
           <h3><a href="https://satyapriyakrishna.com/from-threat-to-safeguard/">From Threat to Safeguard: A Survey of Agentic Safety Research Through the Lens of Threat Modeling</a></h3>
           <div class="paper-meta"><span>Working draft · 2026</span><a class="paper-resource" href="https://satyapriyakrishna.com/from-threat-to-safeguard/From_Threat_to_Safeguard.pdf">PDF</a><a class="paper-resource" href="https://github.com/y12uc231/from-threat-to-safeguard" target="_blank" rel="noopener noreferrer">GitHub</a></div>
           <div class="paper-details"><p class="paper-authors"><strong>Satyapriya Krishna</strong></p><p class="paper-summary">A comprehensive survey of 1,036 works on agentic AI safety, mapping 24 threat vectors and identifying gaps in evaluation and mitigation.</p></div>
           </div>
-          <figure style="margin:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff">
-            <a href="https://satyapriyakrishna.com/from-threat-to-safeguard/" aria-label="Read the survey and view the full threat taxonomy"><img src="https://satyapriyakrishna.com/from-threat-to-safeguard/threat-taxonomy.svg" alt="Figure 1: Agentic safety threat taxonomy across six families and 24 threat vectors" width="968" height="808" loading="lazy" style="display:block;max-width:100%;height:auto"></a>
-            <figcaption style="font-size:12px;color:var(--muted);margin-top:9px;text-align:center">Threat taxonomy · Figure 1</figcaption>
+          <figure>
+            <a href="https://satyapriyakrishna.com/from-threat-to-safeguard/" aria-label="Read the survey and view the full threat taxonomy"><img src="https://satyapriyakrishna.com/from-threat-to-safeguard/threat-taxonomy.svg" alt="Figure 1: Agentic safety threat taxonomy across six families and 24 threat vectors" width="968" height="808" loading="lazy"></a>
+            <figcaption>Threat taxonomy · Figure 1</figcaption>
           </figure>
         </article>
       </div>

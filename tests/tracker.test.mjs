@@ -231,13 +231,20 @@ test('topic mappings resolve to 21 techniques, one tactic and one OWASP risk', (
   assert.ok(mobileAssistant.controls.includes('AML.M0024'));
 });
 
-test('the homepage links to the tracker in the header and Working papers, sharing the portfolio styles', () => {
+test('the tracker announcement and first Working project link to the tool', () => {
   const html = file => readFileSync(new URL('../'+file,import.meta.url), 'utf8');
   const home=html('index.html');
   const link='href="/cyber-threat-tracker/"';
   const header=home.split('<header')[1].split('</header>')[0];
-  assert.ok(header.includes(link+'>New Cybersecurity Threat Tracker</a>'));
-  assert.ok(home.split('id="working-papers"')[1].split('</section>')[0].includes(link));
+  assert.ok(header.includes(link));
+  assert.match(header, /class="new-badge">New<\/span> Cybersecurity Threat Tracker/);
+  const projects = home.split('id="working-papers"')[1].split('</section>')[0];
+  assert.ok(projects.includes('Working projects</h2>'));
+  const [tracker,survey] = projects.split('<article').slice(1);
+  assert.ok(tracker.includes(link+'>Cyber Threat Tracker</a>'));
+  assert.match(tracker, /<a href="\/cyber-threat-tracker\/">\s*<img src="images\/cyber-threat-tracker\.png"/);
+  assert.ok(readFileSync(new URL('../images/cyber-threat-tracker.png',import.meta.url)).length>0);
+  assert.ok(survey.includes('From Threat to Safeguard'));
   assert.match(html('cyber-threat-tracker/index.html'),/href="\.\.\/css\/portfolio\.css/);
   for(const s of Object.values(sources).filter(v=>v.alternate)){
     assert.equal(new URL(s.alternate).protocol,'https:');

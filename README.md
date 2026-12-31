@@ -40,7 +40,7 @@ The private design preview uses the same source and static output, with its conf
 
 ## Cyber Threat Tracker
 
-The [tracker](https://satyapriyakrishna.com/cyber-threat-tracker/) is linked from Working papers. It uses the portfolio stylesheet and font families. The graph and the month selector are computed from the dated evidence. Run the local server from the site root so these shared files resolve.
+The [tracker](https://satyapriyakrishna.com/cyber-threat-tracker/) is featured in the homepage header and at the top of Working projects. It uses the portfolio stylesheet and font families. The graph and the month selector are computed from the dated evidence. Run the local server from the site root so these shared files resolve.
 
 - Edit [tracker.json](cyber-threat-tracker/tracker.json) for threat vectors and outcomes. Preserve existing IDs for shared links. Give each factual observation a source. Check the narrow claim in the cited section before changing either the activity label or the safeguard label. Keep proposals distinct from measured effects.
 - Keep each history in publication order. Record the source key, date and basis, and link the specific version when needed. The earliest dated observation also establishes the identification date in this collection. Leave other unsupported stages blank. The safeguard date is independent. Only add a safeguard result if the cited source directly measures or documents it.
