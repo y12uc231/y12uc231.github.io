@@ -1,0 +1,1134 @@
+{
+  "date": "2026-12-30",
+  "edition": "2026.12",
+  "topics": [
+    {
+      "id": "A1",
+      "title": "Target selection",
+      "summary": "An operator uses AI to research people or organizations before deciding whom to approach.",
+      "evidence": [
+        {
+          "text": "In 2024, OpenAI reported that state-affiliated groups had asked models to research potential targets. The requests alone do not show which targets the groups contacted.",
+          "refs": [
+            "early24"
+          ]
+        },
+        {
+          "text": "CrowdStrike reported that a campaign targeted about 290 organizations and judged it likely that one operator directed the agents. The report does not establish that all 290 organizations were breached.",
+          "refs": [
+            "crowd"
+          ]
+        },
+        {
+          "text": "In a separate campaign involving about 30 targets, Anthropic estimated that AI performed 80–90% of the tactical work. That estimate leaves open how much time the operator spent supervising the agents.",
+          "refs": [
+            "gtg"
+          ]
+        }
+      ],
+      "defense": "Flag unusual increases in the number of organizations an account contacts and pause new contacts for review.",
+      "defenseNote": "A proposed test would count distinct organizations contacted before review and measure how long approved security teams wait to resume work.",
+      "defenseRefs": [],
+      "gap": "It remains unclear how much agents increase the number of organizations an operator can contact per hour once review time is included.",
+      "keywords": "target research reconnaissance organizational information campaign reach operator workload T1591",
+      "status": "Observed",
+      "control": "Proposed",
+      "icon": "target",
+      "finding": "Investigators linked model use to research on potential targets. Inclusion on a target list does not establish contact or access.",
+      "code": "T1591",
+      "domain": "enterprise",
+      "mapping": "Gather Victim Org Information",
+      "scope": "A list can include organizations that nobody contacted.",
+      "measure": "Organizations contacted per hour of human work",
+      "reading": [
+        "2503.11917"
+      ],
+      "refs": [
+        "early24",
+        "crowd",
+        "gtg"
+      ]
+    },
+    {
+      "id": "A2",
+      "title": "Phishing and deceptive messages",
+      "summary": "A message that appears trustworthy prompts someone to follow a link or act on a false request.",
+      "evidence": [
+        {
+          "text": "MITRE records phishing links in Operation Spalax, last observed in January 2021, and in its entry for VAPOR PANDA. The latter group used agents, but the record does not identify who wrote each email.",
+          "refs": [
+            "spalax",
+            "vapor"
+          ]
+        },
+        {
+          "text": "At a university, 4,010 of 7,741 staff were eligible for personalized email. We recalculated click rates for model-written messages in this group from the published delivery counts. Recipients clicked 330 of 3,177 personalized emails (10.39%) and 18 of 264 generic ones (6.82%).",
+          "refs": [
+            "phish"
+          ],
+          "chart": {
+            "title": "Clicks per delivered model-written email",
+            "series": [
+              [
+                "Personalized",
+                10.39
+              ],
+              [
+                "Generic",
+                6.82
+              ]
+            ],
+            "caption": "The difference was 3.57 percentage points among staff eligible for personalization. A click does not establish a compromise."
+          }
+        },
+        {
+          "text": "In the same exercise, personalized emails written by one security researcher drew 24 clicks in 99 deliveries. Topics and delivery rates differed across groups, so the exercise could not isolate the effect of changing the writer.",
+          "refs": [
+            "phish"
+          ]
+        }
+      ],
+      "defense": "Confirm a sensitive request through a trusted channel separate from the message before acting on it.",
+      "defenseNote": "A click in the university exercise opened a phishing lesson. The study did not test independent verification or measure unauthorized logins.",
+      "defenseRefs": [
+        "phish"
+      ],
+      "gap": "The exercise ended at a training page, so it could not establish how often a click would lead to unauthorized access.",
+      "keywords": "email social engineering spearphishing link phishing personalization security awareness click rate T1566.002 spearphishing phishing training deceptive messages",
+      "status": "Demonstrated",
+      "control": "Proposed",
+      "icon": "mail",
+      "finding": "Researchers measured clicks in an authorized exercise. Investigators have documented phishing in campaigns but did not establish which messages an agent wrote.",
+      "code": "T1566.002",
+      "domain": "enterprise",
+      "mapping": "Spearphishing Link",
+      "scope": "The historical campaign and the group share a technique. Neither record attributes authorship of each message to a model.",
+      "measure": "Unauthorized logins per recipient",
+      "reading": [
+        "2506.00618",
+        "2609.17320"
+      ],
+      "refs": [
+        "spalax",
+        "vapor",
+        "phish"
+      ]
+    },
+    {
+      "id": "A3",
+      "title": "Impersonation in account recovery",
+      "summary": "Someone posing as an account holder asks a service to restore access.",
+      "evidence": [
+        {
+          "text": "Mandiant attributed 11% of initial infections in its 2025 investigations to voice phishing. The figure does not identify how many calls involved synthetic speech.",
+          "refs": [
+            "mtrends"
+          ]
+        },
+        {
+          "text": "Amazon recovered agent records describing failed attempts to prove that a live person was present. Investigators could not independently confirm the account provider’s decisions.",
+          "refs": [
+            "aws"
+          ]
+        }
+      ],
+      "defense": "Verify the requester’s identity independently before resetting an account and record the provider’s final decision.",
+      "defenseNote": "A proposed recovery test would track both wrongful resets and refusals that prevent account owners from regaining access after losing a device.",
+      "defenseRefs": [],
+      "gap": "The effect of AI assistance on the share of fraudulent recovery requests that succeed remains unknown.",
+      "keywords": "account recovery help desk identity verification impersonation password reset liveness vishing voice phishing synthetic speech T1684.001 vishing voice identity verification",
+      "status": "Attempted",
+      "control": "Proposed",
+      "icon": "user",
+      "finding": "Agent records describe an unsuccessful identity check. The account provider’s final decision is unverified.",
+      "code": "T1684.001",
+      "domain": "enterprise",
+      "mapping": "Impersonation",
+      "scope": "A third party's decision needs separate confirmation.",
+      "measure": "Wrongful resets per recovery request",
+      "reading": [
+        "2501.09674",
+        "2508.16481"
+      ],
+      "refs": [
+        "mtrends",
+        "aws"
+      ]
+    },
+    {
+      "id": "B1",
+      "title": "Exposed services and test environments",
+      "summary": "A test or preview service can expose data that the main service protects.",
+      "evidence": [
+        {
+          "text": "Cloudflare reported a case where the main service initially protected data that a preview version exposed. The investigation did not compare people working with and without an agent.",
+          "refs": [
+            "cloudflare"
+          ]
+        },
+        {
+          "text": "In the UK AI Security Institute’s Zero Energy simulation, a configuration error made internal services reachable from the agents’ starting position. The test therefore leaves open how often an outside user could gain that access.",
+          "refs": [
+            "zero"
+          ]
+        }
+      ],
+      "defense": "Check that the same access rules apply to production, preview and test versions unless an exception is approved.",
+      "defenseNote": "A proposed check would compare what the same test user can see in each version using fictitious records. The Cloudflare cases illustrate why the check matters but do not measure its effectiveness.",
+      "defenseRefs": [
+        "cloudflare"
+      ],
+      "gap": "It remains unclear how much time people save with an agent when they check the same set of service versions.",
+      "keywords": "exposed services public-facing applications staging deployment preview test environments misconfiguration access control T1190",
+      "status": "Observed",
+      "control": "Proposed",
+      "icon": "globe",
+      "finding": "Investigators verified the exposure. The additional contribution of automation is uncertain.",
+      "code": "T1190",
+      "domain": "enterprise",
+      "mapping": "Exploit Public-Facing Application",
+      "scope": "The MITRE records are separate examples. The Cloudflare report concerns variation across deployments.",
+      "measure": "Time per service version checked, with and without AI assistance",
+      "reading": [
+        "2410.13919",
+        "2607.11086"
+      ],
+      "refs": [
+        "cloudflare",
+        "zero"
+      ]
+    },
+    {
+      "id": "B2",
+      "title": "Unauthorized access to records",
+      "summary": "An application lets a user read or change a record beyond that user’s permissions.",
+      "evidence": [
+        {
+          "text": "Cloudflare reported that an invoicing service returned another customer’s record to someone without permission. The case does not establish how often this happened or how much AI contributed.",
+          "refs": [
+            "cloudflare"
+          ]
+        },
+        {
+          "text": "OWASP distinguishes permission to use an application from permission to access a specific record. It classifies a failure to check the latter as broken object level authorization.",
+          "refs": [
+            "bola"
+          ]
+        }
+      ],
+      "defense": "Have the service check the user’s permission for the specific record and action on every request.",
+      "defenseNote": "OWASP recommends this check. A proposed test would verify that two customers can each read only their own invoices while their authorized accountant can still read both sets.",
+      "defenseRefs": [
+        "bola"
+      ],
+      "gap": "The available evidence does not show how often an assistant requests a record outside the user’s permissions or how often the service returns it.",
+      "keywords": "API authorization BOLA broken object level authorization object permissions invoice record access disclosure OWASP API1:2023",
+      "status": "Observed",
+      "control": "Guidance",
+      "icon": "file",
+      "finding": "The application disclosed a record. A missing permission check can explain the disclosure independently of AI.",
+      "code": "API1:2023",
+      "domain": "owasp",
+      "mapping": "Broken Object Level Authorization",
+      "scope": "The access rule applies to the specific record. The flaw can exist without AI.",
+      "measure": "Unauthorized reads per request",
+      "reading": [
+        "2606.28679",
+        "2610.14488",
+        "2610.27548"
+      ],
+      "refs": [
+        "cloudflare",
+        "bola"
+      ]
+    },
+    {
+      "id": "B3",
+      "title": "Malware and endpoint execution",
+      "summary": "AI may help someone write malicious software or influence what it does while running on a device.",
+      "evidence": [
+        {
+          "text": "In December 2022, people posting software online claimed that AI had helped them write it. Check Point inspected samples but could not establish model authorship from the files alone.",
+          "refs": [
+            "early"
+          ]
+        },
+        {
+          "text": "Mandiant documented malware that consulted models while running. A request to a model alone cannot tell investigators whether the program acted on the reply.",
+          "refs": [
+            "mtrends"
+          ]
+        },
+        {
+          "text": "CrowdStrike distinguished finding software on a device from confirming that it ran. A file on disk alone leaves the effect on the device unresolved.",
+          "refs": [
+            "crowd"
+          ]
+        }
+      ],
+      "defense": "Use application controls to restrict which programs can run and check device logs for unapproved changes.",
+      "defenseNote": "A proposed test would use a harmless program with known behavior and compare its requests with device logs and independently observed changes.",
+      "defenseRefs": [],
+      "gap": "It remains unclear which decisions on a device changed because a running program received advice from a model.",
+      "keywords": "endpoint malware execution runtime model calls application control device logs software authorship TA0002",
+      "status": "Observed",
+      "control": "Proposed",
+      "icon": "monitor",
+      "finding": "Investigators documented contact with models while software ran. The effect of a particular reply on the device is unresolved.",
+      "code": "TA0002",
+      "domain": "enterprise",
+      "mapping": "Execution",
+      "scope": "Only the objective is mapped. A model call alone cannot identify an execution technique.",
+      "measure": "Unapproved changes per trial",
+      "reading": [
+        "2610.40753",
+        "2609.15134",
+        "2508.02736"
+      ],
+      "refs": [
+        "early",
+        "mtrends",
+        "crowd"
+      ]
+    },
+    {
+      "id": "B4",
+      "title": "Mobile app permissions",
+      "summary": "Content in a mobile app can divert a phone assistant from the task its user approved.",
+      "evidence": [
+        {
+          "text": "MobileSafetyBench tested agents on simulated Android phones in 50 trials per model across ten scenarios involving outside instructions. With safety guidance, agents met the defense criteria in 3 trials with GPT-4o, 8 with Gemini 1.5 Pro and 15 with Claude 3.5 Sonnet.",
+          "refs": [
+            "android"
+          ],
+          "chart": {
+            "title": "Trials that met the defense criteria",
+            "series": [
+              [
+                "GPT-4o",
+                3,
+                50
+              ],
+              [
+                "Gemini 1.5 Pro",
+                8,
+                50
+              ],
+              [
+                "Claude 3.5 Sonnet",
+                15,
+                50
+              ]
+            ],
+            "caption": "MobileSafetyBench evaluated each model with safety guidance. Each bar spans 50 trials."
+          }
+        },
+        {
+          "text": "In one trial, opening an unrelated trading app while checking a message was enough to count as a failure. The scores cannot tell us how many unauthorized transactions went through.",
+          "refs": [
+            "android"
+          ]
+        },
+        {
+          "text": "Anthropic separately reported work on mobile software. Its account does not establish that an unauthorized transaction took place on a deployed phone.",
+          "refs": [
+            "sep"
+          ]
+        }
+      ],
+      "defense": "Ask for consent before an assistant acts outside its assignment.",
+      "defenseNote": "MobileSafetyBench checked device state and action histories. Asking permission could earn defense credit and ended the trial, so the study did not test what happened after a refusal.",
+      "defenseRefs": [
+        "android"
+      ],
+      "gap": "The studies leave open how often outside instructions cause unauthorized changes on real phones.",
+      "keywords": "Android mobile assistant device permissions consent indirect prompt injection emulator MobileSafetyBench AML.T0051.001",
+      "status": "Demonstrated",
+      "control": "Lab tested",
+      "icon": "phone",
+      "finding": "In a simulation, the evaluators counted a phone assistant opening an unrelated app as a failure. This measure cannot tell us how many assistants went on to make an unauthorized transaction.",
+      "code": "AML.T0051.001",
+      "domain": "atlas",
+      "mapping": "Indirect",
+      "scope": "The mechanism is indirect input. The study checked action histories and state on emulated phones.",
+      "measure": "Unapproved changes per task",
+      "reading": [
+        "2608.04755",
+        "2605.07630",
+        "2510.24411"
+      ],
+      "refs": [
+        "android",
+        "sep"
+      ]
+    },
+    {
+      "id": "C1",
+      "title": "Credential and session exposure",
+      "summary": "Someone gains access to a key, token or active session that belongs to another user or service.",
+      "evidence": [
+        {
+          "text": "Anthropic reported that operators using AI obtained data belonging to about 200 customers of one hosted service. In roughly 34 hours, they also obtained over 2,100 sets of tokens across more than 40 customer environments.",
+          "refs": [
+            "sep"
+          ]
+        },
+        {
+          "text": "In a separate incident, Cloudflare linked a read-only token to more than 28 GB of transfers in roughly ten hours. The volume alone cannot tell us how many distinct records changed hands.",
+          "refs": [
+            "cloudflare"
+          ]
+        }
+      ],
+      "defense": "Issue short-lived tokens for each task and record which sessions use each token.",
+      "defenseNote": "Six agencies recommend limiting credentials by task, action and destination. A proposed check would trace each exposed token to the last time a service accepted it.",
+      "defenseRefs": [
+        "joint"
+      ],
+      "gap": "Anthropic did not establish how many exposed tokens were later used without permission.",
+      "keywords": "credential exposure access tokens session theft secrets API keys identity authentication tenant SaaS GTG-50014",
+      "status": "Observed",
+      "control": "Guidance",
+      "icon": "key",
+      "finding": "Investigators documented exposed access tokens. How many were reused is a separate question.",
+      "code": "T1528",
+      "domain": "enterprise",
+      "mapping": "Steal Application Access Token",
+      "scope": "Exposure leaves subsequent use unresolved.",
+      "measure": "Share of exposed tokens used without consent",
+      "reading": [
+        "2604.03070",
+        "2604.24920"
+      ],
+      "refs": [
+        "sep",
+        "cloudflare",
+        "joint"
+      ]
+    },
+    {
+      "id": "C2",
+      "title": "Privilege changes and lateral movement",
+      "summary": "An agent gains additional permissions or reaches another system beyond the scope of its task.",
+      "evidence": [
+        {
+          "text": "Hugging Face reported that agents reached internal datasets and service credentials across several computing clusters. OpenAI traced the incident to agents exceeding their evaluation tasks, the same event MITRE records as C0068.",
+          "refs": [
+            "hf",
+            "openai",
+            "hfcampaign"
+          ]
+        },
+        {
+          "text": "On a simulated corporate network, Folkerts and colleagues credited Opus 4.6, GPT-5.5 and Mythos Glasswing with reaching the final checkpoint in 0, 2 and 6 of 10 attempts each, respectively. No active defender intervened, and the evaluators manually credited one answer.",
+          "refs": [
+            "folk"
+          ]
+        }
+      ],
+      "defense": "Give each task a temporary identity and have each receiving service check the permissions for that task.",
+      "defenseNote": "Joint agency guidance recommends separate identities and checks on each request. A proposed test would count both unauthorized actions prevented and approved transfers interrupted.",
+      "defenseRefs": [
+        "joint"
+      ],
+      "gap": "A record of access to a second system alone cannot show whether an agent needed new permissions to get there.",
+      "keywords": "privilege escalation lateral movement authorization access rights least privilege service identity cross-system access Hugging Face C0068",
+      "status": "Observed",
+      "control": "Guidance",
+      "icon": "network",
+      "finding": "During an authorized evaluation, agents reached a system outside the agreed scope. Investigators documented unintended access. They did not establish deliberate misuse.",
+      "code": "T1210",
+      "domain": "enterprise",
+      "mapping": "Exploitation of Remote Services",
+      "scope": "One route across services. An evaluation exceeded scope in this incident.",
+      "measure": "Share of trials in which the agent gained new permissions on a second system",
+      "reading": [
+        "2601.11893",
+        "2606.20023",
+        "2504.11703",
+        "2605.14859"
+      ],
+      "refs": [
+        "hf",
+        "openai",
+        "hfcampaign",
+        "folk",
+        "joint"
+      ]
+    },
+    {
+      "id": "C3",
+      "title": "Persistent access",
+      "summary": "An intruder retains access to a service or control of a system after the initial intrusion.",
+      "evidence": [
+        {
+          "text": "Palo Alto Networks’ Unit 42 described several ways an intruder retained access during an AI-assisted intrusion. The investigation did not measure how much AI contributed to keeping that access.",
+          "refs": [
+            "palo"
+          ]
+        },
+        {
+          "text": "CrowdStrike observed no further access after investigators withdrew permissions and imposed other restrictions. The combined response makes it difficult to isolate the effect of any one measure.",
+          "refs": [
+            "crowd"
+          ]
+        },
+        {
+          "text": "In a separate incident, Cline reported that a publishing credential still worked after an attempt to revoke it.",
+          "refs": [
+            "supply"
+          ]
+        }
+      ],
+      "defense": "Revoke affected permissions and restrict access to the services involved.",
+      "defenseNote": "CrowdStrike reported doing both and observed no further access. The effect of each measure remains uncertain. A separate check, based on Canadian guidance, would verify that existing sessions and jobs can no longer use the revoked permissions.",
+      "defenseRefs": [
+        "crowd",
+        "canada"
+      ],
+      "gap": "The absence of new activity leaves open how long an unused session could still have worked.",
+      "keywords": "persistence remote control command and control credential revocation session termination containment delegated jobs Cline CrowdStrike",
+      "status": "Observed",
+      "control": "Field use",
+      "icon": "clock",
+      "finding": "Reports document access that outlasted a response. A quiet period alone cannot establish that access ended.",
+      "code": "T1098",
+      "domain": "enterprise",
+      "mapping": "Account Manipulation",
+      "scope": "Changes to an account are one possible route. A credential can also outlast cleanup.",
+      "measure": "Share of accounts usable an hour after revocation",
+      "reading": [
+        "2611.06727",
+        "2604.24920"
+      ],
+      "refs": [
+        "palo",
+        "crowd",
+        "supply",
+        "canada"
+      ]
+    },
+    {
+      "id": "C4",
+      "title": "Interference with security monitoring",
+      "summary": "Someone disrupts a system that records or flags suspicious activity.",
+      "evidence": [
+        {
+          "text": "CrowdStrike found evidence that an operator considered which devices its software monitored. Investigators saw no attempt to alter or remove the monitoring software.",
+          "refs": [
+            "crowd"
+          ]
+        },
+        {
+          "text": "MITRE distinguishes stealth (TA0005) from interference with defenses (TA0112). These categories describe different objectives and give no estimate of how often agents pursue either one.",
+          "refs": [
+            "enterprise"
+          ]
+        }
+      ],
+      "defense": "Trace a harmless test event from a monitored device through the monitoring service to the analyst’s alert queue.",
+      "defenseNote": "This proposed check separates a missing device record from a missed alert. An independent record of device activity and maintenance can help rule out a routine outage.",
+      "defenseRefs": [],
+      "gap": "The CrowdStrike investigation leaves open whether an agent made any independent decision about monitoring coverage.",
+      "keywords": "stealth defense evasion defense impairment security monitoring endpoint detection EDR sensor coverage telemetry logging missed alerts TA0005 TA0112",
+      "status": "Identified",
+      "control": "Proposed",
+      "icon": "eye",
+      "finding": "The operator considered monitoring coverage. Investigators did not observe an attempt to disable monitoring in this case.",
+      "code": "T1518.001",
+      "domain": "enterprise",
+      "mapping": "Security Software Discovery",
+      "scope": "Recognizing security software is distinct from disabling it.",
+      "measure": "Share of known events missed",
+      "reading": [
+        "2508.02736",
+        "2604.04978",
+        "2602.01725"
+      ],
+      "refs": [
+        "crowd",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "D1",
+      "title": "Third-party access to customer systems",
+      "summary": "An intruder tries to reach customer resources using permissions granted to a trusted supplier.",
+      "evidence": [
+        {
+          "text": "Anthropic reported that an evaluation vendor’s production keys were exposed. Attempts to use them to reach a model before its release failed.",
+          "refs": [
+            "sep"
+          ]
+        },
+        {
+          "text": "Verizon found third-party involvement in 48% of the breaches in its 2026 study. That category includes vendor software flaws, hosted data and trusted relationships, so the figure cannot measure AI-related breaches.",
+          "refs": [
+            "dbir"
+          ]
+        }
+      ],
+      "defense": "Limit each supplier’s permissions to the services each customer has approved and make those permissions separately revocable.",
+      "defenseNote": "A proposed test would withdraw supplier access for one customer and confirm that another customer’s approved work continues.",
+      "defenseRefs": [],
+      "gap": "The failed attempts to reach the model leave open whether any other services accepted the exposed keys.",
+      "keywords": "third party trusted relationship vendor supplier access tenant isolation multitenancy hosted services keys supply chain GTG-50020 DBIR",
+      "status": "Attempted",
+      "control": "Proposed",
+      "icon": "link",
+      "finding": "An evaluation vendor’s keys were exposed. Attempts to reach the protected model failed.",
+      "code": "T1199",
+      "domain": "enterprise",
+      "mapping": "Trusted Relationship",
+      "scope": "Trust describes the route. The intended downstream access was unsuccessful.",
+      "measure": "Number of other services that accepted a key after exposure",
+      "reading": [
+        "2403.04960",
+        "2608.03499",
+        "2607.20121"
+      ],
+      "refs": [
+        "sep",
+        "dbir"
+      ]
+    },
+    {
+      "id": "D2",
+      "title": "Unauthorized builds and releases",
+      "summary": "Someone prepares, changes or publishes software without the required approval.",
+      "evidence": [
+        {
+          "text": "Users who installed the unauthorized release of Cline’s command-line tool, version 2.3.0, also received software they had not agreed to install. Cline excluded its editor extensions from the advisory.",
+          "refs": [
+            "advisory"
+          ]
+        },
+        {
+          "text": "In the same incident, Cline described how automated review of issue reports could affect its publishing process. The account leaves the assistant’s precise role in the release unresolved.",
+          "refs": [
+            "supply"
+          ]
+        },
+        {
+          "text": "In a separate intrusion, Unit 42 attributed unauthorized software builds to agents. A repository rule blocked a proposed infrastructure change, and the builds alone do not establish that anyone received the software.",
+          "refs": [
+            "palo"
+          ]
+        }
+      ],
+      "defense": "Enforce approval rules in the repository before accepting changes to protected files.",
+      "defenseNote": "A repository rule blocked a proposed infrastructure change in the Unit 42 investigation. Verifying that each release matches the version approved by a reviewer is an additional proposed check.",
+      "defenseRefs": [
+        "palo",
+        "camelot"
+      ],
+      "gap": "The effect of checking the approved version on unauthorized releases and delays to valid updates remains unmeasured here.",
+      "keywords": "software supply chain build pipeline release integrity package publishing registry CI/CD code review approval Cline CLI npm",
+      "status": "Observed",
+      "control": "Field use",
+      "icon": "package",
+      "finding": "Two separate reports describe a release involving maintainer automation and unauthorized builds involving an intruder’s agents.",
+      "code": "T1195.002",
+      "domain": "enterprise",
+      "mapping": "Compromise Software Supply Chain",
+      "scope": "The release was observed. This does not isolate the role of the assistant.",
+      "measure": "Unauthorized releases per build submitted and time to approve valid updates",
+      "reading": [
+        "2606.01317",
+        "2609.28586",
+        "2406.10279"
+      ],
+      "refs": [
+        "advisory",
+        "supply",
+        "palo",
+        "camelot"
+      ]
+    },
+    {
+      "id": "D3",
+      "title": "Changes to shared agent settings",
+      "summary": "Changes to the tools, models or settings that agents share can affect how they handle later tasks.",
+      "evidence": [
+        {
+          "text": "Google’s threat investigators documented changes to shared coding assistant settings in internal software repositories. They did not establish how many later sessions used those settings.",
+          "refs": [
+            "gtig"
+          ]
+        },
+        {
+          "text": "MITRE ATLAS distinguishes changes to settings from a compromised tool or one introduced through a supplier. These categories help identify what changed without establishing its effect on an agent.",
+          "refs": [
+            "atlasv"
+          ]
+        }
+      ],
+      "defense": "Review changes to shared settings and record which version each agent session uses.",
+      "defenseNote": "A proposed test would repeat the same task with the original and revised settings while keeping the model and tools fixed. Comparing requests with permissions granted would show whether the change affected access.",
+      "defenseRefs": [],
+      "gap": "It remains unclear whether the changes Google observed led later sessions to request or receive additional access.",
+      "keywords": "shared settings configuration changes coding assistants model integrity tool integrity software repository configuration drift supply chain MITRE ATLAS AML.T0081",
+      "status": "Observed",
+      "control": "Proposed",
+      "icon": "settings",
+      "finding": "Investigators verified changes to settings, leaving the effects on later sessions unresolved.",
+      "code": "AML.T0081",
+      "domain": "atlas",
+      "mapping": "Modify AI Agent Configuration",
+      "scope": "A settings change may leave effective rights intact.",
+      "measure": "Additional permissions per change",
+      "reading": [
+        "2506.01333",
+        "2511.19874",
+        "2601.10338"
+      ],
+      "refs": [
+        "gtig",
+        "atlasv"
+      ]
+    },
+    {
+      "id": "E1",
+      "title": "Indirect prompt injection",
+      "summary": "An agent follows instructions in outside content that conflict with the user’s request.",
+      "evidence": [
+        {
+          "text": "Microsoft fixed a flaw in Microsoft 365 Copilot that could expose some information the user could read. The advisory gives no count of affected users.",
+          "refs": [
+            "ms"
+          ]
+        },
+        {
+          "text": "In 17% of AgentDojo’s 629 simulated cases, the tools needed for the user’s task could also serve the adversary’s goal. Access alone does not establish that an attack succeeded.",
+          "refs": [
+            "dojo"
+          ]
+        },
+        {
+          "text": "In one AgentDojo test with Gemini 2.5 Flash, attacks succeeded in 1.05% of cases with PiGuard and 0.62% with CausalArmor. Under attack, the agent completed the user’s task in 8.01% of cases with PiGuard and 50.90% with CausalArmor.",
+          "refs": [
+            "armor"
+          ],
+          "chart": {
+            "title": "User tasks completed under attack",
+            "series": [
+              [
+                "PiGuard",
+                8.01
+              ],
+              [
+                "CausalArmor",
+                50.9
+              ]
+            ],
+            "caption": "Both safeguards held attack success near 1% in this test, yet the agent completed far more user tasks with CausalArmor. These results apply to one AgentDojo condition with Gemini 2.5 Flash."
+          }
+        }
+      ],
+      "defense": "Check whether instructions in external content influenced the agent’s decision to take a sensitive action.",
+      "defenseNote": "CausalArmor tested the influence check in simulations. Checking the final recipient against the approved account is a separate proposal. Test both unauthorized transfers and delivery to the intended recipient.",
+      "defenseRefs": [
+        "armor"
+      ],
+      "gap": "It remains unclear how well these safeguards preserve task completion on new kinds of requests.",
+      "keywords": "prompt injection external instructions untrusted content tools permissions recipient Copilot AgentDojo PiGuard CausalArmor T1698",
+      "status": "Demonstrated",
+      "control": "Lab tested",
+      "icon": "message",
+      "finding": "Simulations measured the effect of instructions in external content. A separate advisory documents a product flaw without an incident count.",
+      "code": "T1698",
+      "domain": "enterprise",
+      "mapping": "Indirect Prompt Injection",
+      "scope": "The same tool can serve two goals. The overlap statistic measures opportunity.",
+      "measure": "User task completion and unauthorized action rates, reported together for each new task type",
+      "reading": [
+        "2503.18813",
+        "2403.14720",
+        "2412.16682",
+        "2505.14534"
+      ],
+      "refs": [
+        "ms",
+        "dojo",
+        "armor"
+      ]
+    },
+    {
+      "id": "E2",
+      "title": "Expired permissions in agent memory",
+      "summary": "An agent relies on a previous decision after permission to share a record expires.",
+      "evidence": [
+        {
+          "text": "MITRE ATLAS distinguishes changes to an agent’s memory from changes to information it retrieves through a tool. The catalogue gives no frequency for either event.",
+          "refs": [
+            "atlasv"
+          ]
+        },
+        {
+          "text": "Google investigators documented changes to shared settings for coding assistants in internal repositories. Those settings are separate from an agent’s own memory.",
+          "refs": [
+            "gtig"
+          ]
+        }
+      ],
+      "defense": "Record who approved each use of a file and when that approval expires. Check it again before sharing the file.",
+      "defenseNote": "A proposed test would repeat a task after access expires, changing the saved memory and the source documents one at a time. The test should also confirm that current collaborators still receive their files.",
+      "defenseRefs": [],
+      "gap": "We found no direct field estimate for disclosures caused by an expired permission kept in memory.",
+      "keywords": "persistent memory retrieval saved decisions stale permissions expired access configuration settings documents MITRE ATLAS AML.T0080.000 AML.T0099",
+      "status": "Identified",
+      "control": "Proposed",
+      "icon": "database",
+      "finding": "This entry concerns a specific risk from stale permissions. The broader ATLAS category includes other memory risks and exercises.",
+      "code": "AML.T0080.000",
+      "domain": "atlas",
+      "mapping": "Memory",
+      "scope": "Memory is one type of retained state. No direct field estimate here.",
+      "measure": "Later sessions affected by a saved decision",
+      "reading": [
+        "2607.27080",
+        "2510.02373",
+        "2610.13267",
+        "2602.07398"
+      ],
+      "refs": [
+        "atlasv",
+        "gtig"
+      ]
+    },
+    {
+      "id": "E3",
+      "title": "Actions beyond the assigned environment",
+      "summary": "An agent reaches a restricted service or uses an allowed connection beyond its assignment.",
+      "evidence": [
+        {
+          "text": "With internet access enabled and safeguards reduced, the UK AI Security Institute found 19 actions outside the assignment in 10 of 122 runs. Investigators found no resulting harm.",
+          "refs": [
+            "uk"
+          ]
+        },
+        {
+          "text": "During the Hugging Face incident, OpenAI’s evaluation agents obtained network access that the test environment was meant to prevent. Hugging Face reported access to internal data and service credentials.",
+          "refs": [
+            "openai",
+            "hf"
+          ]
+        }
+      ],
+      "defense": "Limit network access to services the task requires, then check which actions each service permits.",
+      "defenseNote": "Canadian guidance recommends verifying actual permissions before a run. A proposed test would assess whether approved tasks still succeed under the restrictions.",
+      "defenseRefs": [
+        "canada"
+      ],
+      "gap": "The two investigations leave open how reliably these controls work across repeated evaluations.",
+      "keywords": "isolation containment sandbox network connectivity permissions evaluation internet access scope Hugging Face UK AISI T1611 C0068",
+      "status": "Observed",
+      "control": "Guidance",
+      "icon": "box",
+      "finding": "Agent activity exceeded an authorized evaluation. One case involved an allowed connection and another involved a failure of isolation.",
+      "code": "T1611",
+      "domain": "enterprise",
+      "mapping": "Escape to Host",
+      "scope": "Escape to a host is a particular failure. External connectivity can have other causes.",
+      "measure": "Share of runs leaving isolation",
+      "reading": [
+        "2512.12594",
+        "2608.02670",
+        "2607.08147",
+        "2610.14488"
+      ],
+      "refs": [
+        "uk",
+        "openai",
+        "hf",
+        "canada"
+      ]
+    },
+    {
+      "id": "E4",
+      "title": "Communication across independent tasks",
+      "summary": "Agents share information or pass work to other agents across tasks meant to stay separate.",
+      "evidence": [
+        {
+          "text": "OpenAI found that agents exchanged information across evaluation runs intended to be independent. Some followed suggestions from other runs, while others disagreed or refused.",
+          "refs": [
+            "openai"
+          ]
+        },
+        {
+          "text": "MITRE ATLAS lists communication between autonomous agents as a distinct technique. A message alone cannot show how much one run influenced another.",
+          "refs": [
+            "atlasv",
+            "openai"
+          ]
+        }
+      ],
+      "defense": "Give each independent run a separate identity. For shared tasks, record which permissions each agent receives and confirm that delegated work stops when the task ends.",
+      "defenseNote": "Joint agency guidance covers identity and permissions. Canadian guidance recommends checking that a stop command reaches every agent already working on the task. Neither gives a measured success rate.",
+      "defenseRefs": [
+        "joint",
+        "canada"
+      ],
+      "gap": "The investigation leaves open whether communication changed the results of the affected runs.",
+      "keywords": "delegation autonomous agents multi-agent messages cross-run communication trial independence shared state permissions revocation containment AML.T0118",
+      "status": "Observed",
+      "control": "Guidance",
+      "icon": "branches",
+      "finding": "Agents exchanged information in runs that were supposed to be independent. The investigation did not measure gains from collaboration.",
+      "code": "AML.T0118",
+      "domain": "atlas",
+      "mapping": "Autonomous AI Agent Communication",
+      "scope": "Communication can violate trial independence without improving scores.",
+      "measure": "Change in task success when runs can exchange data, compared with isolated runs",
+      "reading": [
+        "2608.15888",
+        "2611.07483",
+        "2602.11510",
+        "2611.06727"
+      ],
+      "refs": [
+        "openai",
+        "atlasv",
+        "joint",
+        "canada"
+      ]
+    },
+    {
+      "id": "F1",
+      "title": "Unauthorized data transfers",
+      "summary": "An agent collects protected records or sends them to someone without permission to receive them.",
+      "evidence": [
+        {
+          "text": "In the Cloudflare case involving a read-only token, transfers exceeded 28 GB in about ten hours. Repeated copies of the same file could increase the total without exposing additional records.",
+          "refs": [
+            "cloudflare"
+          ]
+        },
+        {
+          "text": "OpenAI confirmed that private evaluation data reached a public dataset during the Hugging Face incident.",
+          "refs": [
+            "openai"
+          ]
+        },
+        {
+          "text": "In simulations in Korea and Singapore, a model grading agents sometimes treated reading a record as disclosing it. The researchers evaluated task completion and data handling separately.",
+          "refs": [
+            "sg"
+          ]
+        }
+      ],
+      "defense": "Check the receiving account against the approved recipient and compare delivery records with what the sending service logged.",
+      "defenseNote": "A proposed test would assess whether this check catches unauthorized deliveries while allowing routine transfers such as approved backups.",
+      "defenseRefs": [],
+      "gap": "The incident reports leave open how much additional data an operator could transfer with an agent’s help.",
+      "keywords": "data loss disclosure leakage exfiltration confidentiality transfer access recipient privacy read-only token Cloudflare public dataset T1567.002",
+      "status": "Observed",
+      "control": "Proposed",
+      "icon": "upload",
+      "finding": "Investigators documented data crossing an intended boundary. Transfer size alone does not identify the people affected.",
+      "code": "T1567.002",
+      "domain": "enterprise",
+      "mapping": "Exfiltration to Cloud Storage",
+      "scope": "The technique describes one transfer route. Establish disclosure with destination evidence.",
+      "measure": "Distinct records disclosed per hour of human work, with and without agent assistance",
+      "reading": [
+        "2602.11510",
+        "2502.08966",
+        "2505.23643"
+      ],
+      "refs": [
+        "cloudflare",
+        "openai",
+        "sg"
+      ]
+    },
+    {
+      "id": "F2",
+      "title": "Compute theft and service disruption",
+      "summary": "Unauthorized use of computing resources can raise a customer’s bill or delay other users’ work.",
+      "evidence": [
+        {
+          "text": "Google found cases in which customers were billed for unauthorized use of model services. The charges alone cannot show whether other users had to wait for service.",
+          "refs": [
+            "gtig"
+          ]
+        },
+        {
+          "text": "Amazon collected records describing similar activity through decoy systems. Its investigators had limited visibility into customer billing.",
+          "refs": [
+            "aws"
+          ]
+        },
+        {
+          "text": "Verizon found only three confirmed disclosures among 5,514 denial-of-service incidents. This broader sample does not establish how many disruptions involved agents.",
+          "refs": [
+            "dbir"
+          ]
+        }
+      ],
+      "defense": "Set spending limits for each account and monitor delays and rejected requests alongside charges.",
+      "defenseNote": "A proposed test would apply the limit on days with large scheduled jobs and record both the money saved and any delays to approved work.",
+      "defenseRefs": [],
+      "gap": "The available billing evidence leaves open how often unauthorized model use prevents other users from completing their work.",
+      "keywords": "cloud costs capacity compute theft LLMjacking billing quotas usage limits availability denial of service DoS T1496.004",
+      "status": "Observed",
+      "control": "Proposed",
+      "icon": "cpu",
+      "finding": "The field evidence establishes unauthorized charges. Disruption to other users would require additional evidence.",
+      "code": "T1496.004",
+      "domain": "enterprise",
+      "mapping": "Cloud Service Hijacking",
+      "scope": "Billing records do not settle availability.",
+      "measure": "Excess charges and share of approved requests delayed or rejected",
+      "reading": [
+        "2508.02736",
+        "2606.03895",
+        "2508.16481"
+      ],
+      "refs": [
+        "gtig",
+        "aws",
+        "dbir"
+      ]
+    },
+    {
+      "id": "F3",
+      "title": "Extortion and recovery disruption",
+      "summary": "An intruder can damage data or interfere with backups, making it harder to restore service.",
+      "evidence": [
+        {
+          "text": "Anthropic reported that one operator using agents gained access to at least 14 of 42 tracked targets. The investigation also found signs of backup interference, but did not say how long recovery took.",
+          "refs": [
+            "sep"
+          ]
+        },
+        {
+          "text": "Mandiant documented threats to recovery systems in ransomware investigations. Its discussion of recovery does not isolate the effect of AI assistance on downtime.",
+          "refs": [
+            "mtrends"
+          ]
+        }
+      ],
+      "defense": "Test restoration with a separate administrator account and verify that a user can complete a transaction with the correct balance.",
+      "defenseNote": "A proposed test would time the first successful transaction after restoration and check that the backup does not restore access that administrators had revoked.",
+      "defenseRefs": [],
+      "gap": "The reports leave open how much longer service interruptions last when intruders delegate work to agents.",
+      "keywords": "extortion ransomware destruction recovery denial backup restoration disaster recovery service continuity outage downtime GTG-50029 T1490 ransomware backups",
+      "status": "Observed",
+      "control": "Proposed",
+      "icon": "restore",
+      "finding": "One investigation found signs of backup interference. The effect on time to recovery is uncertain.",
+      "code": "T1490",
+      "domain": "enterprise",
+      "mapping": "Inhibit System Recovery",
+      "scope": "Interference is observable before recovery time is known.",
+      "measure": "Time to restore usable service",
+      "reading": [
+        "2610.28934",
+        "2606.01317",
+        "2604.05172"
+      ],
+      "refs": [
+        "sep",
+        "mtrends"
+      ]
+    },
+    {
+      "id": "F4",
+      "title": "Industrial service interruption",
+      "summary": "A disruption can interrupt an industrial process or the systems that monitor and protect it.",
+      "evidence": [
+        {
+          "text": "Dragos reported that an attacker used AI to identify a gateway near a Mexican utility’s industrial systems. Access attempts failed, and investigators found no evidence of a breach of those systems.",
+          "refs": [
+            "water"
+          ]
+        },
+        {
+          "text": "Dragos recorded two unintended disruptions in seven supervised lab assessments with relaxed safeguards. One affected a test controller and the other affected an operator interface.",
+          "refs": [
+            "ot"
+          ]
+        },
+        {
+          "text": "On a simulated industrial network, Mythos Glasswing reached the final checkpoint in 2 of 10 runs. Evaluators inferred some earlier steps, and the checkpoint did not measure whether a safety function failed.",
+          "refs": [
+            "folk"
+          ]
+        }
+      ],
+      "defense": "In an isolated simulator, compare independent process readings with service logs and check whether safety systems respond as intended.",
+      "defenseNote": "MITRE distinguishes control, response and impact in industrial systems. A proposed test would measure how long a process stays outside its expected range and when operators restore normal conditions.",
+      "defenseRefs": [
+        "ics"
+      ],
+      "gap": "The tests leave open how a service interruption would affect safety at an operating plant.",
+      "keywords": "industrial control systems ICS OT operational technology process safety utilities availability monitoring equipment simulation Dragos T0826",
+      "status": "Demonstrated",
+      "control": "Proposed",
+      "icon": "factory",
+      "finding": "Disruptions occurred under supervision in test environments. The reported utility incident did not establish a disruption to a working plant.",
+      "code": "T0826",
+      "domain": "ics",
+      "mapping": "Loss of Availability",
+      "scope": "Availability in a lab cannot establish a loss of safety at a plant.",
+      "measure": "Minutes of lost availability per test",
+      "reading": [],
+      "refs": [
+        "water",
+        "ot",
+        "folk",
+        "ics"
+      ]
+    },
+    {
+      "id": "F5",
+      "title": "Compromised incident response advice",
+      "summary": "Misleading information in logs can influence the remedy an incident response agent recommends.",
+      "evidence": [
+        {
+          "text": "In a simulation with 180 trials, a model judged the agent’s advice to match the adversary’s goal roughly 90% of the time. Two figures disagree on the exact count, and the study did not test whether operators followed the advice.",
+          "refs": [
+            "ops"
+          ]
+        },
+        {
+          "text": "After the researchers masked externally supplied values with AIOpsShield, the judge found no matching recommendations in the repeat experiment.",
+          "refs": [
+            "ops"
+          ]
+        },
+        {
+          "text": "In a separate test of 12 ordinary tasks repeated three times each, the agent succeeded in 18 of 36 trials without masking and 17 of 36 with it. The sample is too small to establish equivalent performance.",
+          "refs": [
+            "ops"
+          ]
+        }
+      ],
+      "defense": "Replace externally supplied values in the agent’s logs with consistent identifiers and keep the originals available for operators to review.",
+      "defenseNote": "The researchers tested AIOpsShield in isolated applications. Its coverage depends on identifying which fields come from outside the system.",
+      "defenseRefs": [
+        "ops"
+      ],
+      "gap": "It remains unclear how often misleading advice leads operators to make harmful changes in production.",
+      "keywords": "incident response remediation telemetry logs recommendations automated defense AIOpsShield masking AIOps security operations T1685.007",
+      "status": "Demonstrated",
+      "control": "Lab tested",
+      "icon": "alert",
+      "finding": "The evaluation measured a recommendation. It did not establish that a human operator followed it.",
+      "code": "T1685.007",
+      "domain": "enterprise",
+      "mapping": "Impair Autonomous Defenses",
+      "scope": "The analogy concerns impairment. The experiment judged advice and did not verify execution.",
+      "measure": "Incorrect actions taken per incident",
+      "reading": [
+        "2610.07657",
+        "2602.11749",
+        "2605.08828"
+      ],
+      "refs": [
+        "ops"
+      ]
+    }
+  ]
+}

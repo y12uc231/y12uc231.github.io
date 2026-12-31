@@ -73,7 +73,7 @@ out = root / 'dist'
 if out.exists():
     shutil.rmtree(out)
 out.mkdir()
-for name in ('index.html', 'resource.html', 'Satya_CV.pdf', 'CNAME', 'css', 'js', 'images', 'data', 'r.js'):
+for name in ('index.html', 'resource.html', 'Satya_CV.pdf', 'CNAME', 'css', 'js', 'images', 'data', 'r.js', 'sitemap.xml', 'robots.txt', 'cyber-threat-tracker'):
     source = root / name
     if source.is_dir():
         shutil.copytree(source, out / name)

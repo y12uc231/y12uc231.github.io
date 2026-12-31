@@ -37,3 +37,18 @@ The publication selection was checked against [Google Scholar](https://scholar.g
 The February 2026 Sesame joining date and current voice-model work were supplied by Satya. Biography, historical news, service, and profile links come from the previous website. The updated news also includes the public [TurnBench project](https://turnbench.sesame.com/) and D-REX paper.
 
 The private design preview uses the same source and static output, with its configuration in `.openai/hosting.json`.
+
+## Cyber Threat Tracker
+
+The [tracker](https://satyapriyakrishna.com/cyber-threat-tracker/) is linked from Working papers. It uses the portfolio stylesheet, font families and one of the site's landscape functions. Run the local server from the site root so these shared files resolve.
+
+- Edit [tracker.json](cyber-threat-tracker/tracker.json) for threat vectors and outcomes. Preserve existing IDs for shared links. Give each factual observation a source. Check the narrow claim in the cited section before changing either the activity label or the safeguard label. Keep proposals distinct from measured effects.
+- Edit [sources.json](cyber-threat-tracker/sources.json) for source metadata, locations and publication links. The lists in each entry distinguish cited evidence from further reading. Keep the evidence date, method text, data counts and tests in sync.
+- [build_frameworks.py](scripts/build_frameworks.py) uses Python 3 and PyYAML. Its SNAPSHOTS table lists public URLs, local file names and SHA-256 digests. Place those four files outside the site, then run the command below. Review changed identifiers, mappings, counts and [license notices](cyber-threat-tracker/assets/NOTICES.txt) before publishing a new edition.
+- The tracker runs entirely in the browser. An update requires a new commit. The public data files contain references and original summaries. The full publications remain with their publishers.
+
+~~~sh
+python3 scripts/build_frameworks.py --snapshots /path/to/snapshots --out cyber-threat-tracker/frameworks.json
+node --test tests/*.test.mjs
+python3 scripts/build.py
+~~~

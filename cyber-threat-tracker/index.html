@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber Threat Tracker · Satyapriya Krishna</title>
+<meta name="description" content="An interactive research index of AI and cybersecurity. Compare reported activity, controlled evaluations and the evidence for safeguards. Explore source papers and MITRE framework mappings.">
+<link rel="canonical" href="https://satyapriyakrishna.com/cyber-threat-tracker/">
+<meta name="theme-color" content="#fcfefd">
+<meta property="og:title" content="Cyber Threat Tracker">
+<meta property="og:description" content="Explore the evidence on AI in cyber operations, from incident reports to safeguard evaluations.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://satyapriyakrishna.com/cyber-threat-tracker/">
+<meta property="og:image" content="https://satyapriyakrishna.com/cyber-threat-tracker/assets/preview.png">
+<link rel="icon" href="../images/favicon-sk.svg?v=1" type="image/svg+xml">
+<link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/portfolio.css">
+<link rel="stylesheet" href="tracker.css">
+<script type="module" src="terrain.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#explorer">Skip to results</a>
+<header class="mast"><div class="site-header wrap top">
+<a href="/" class="wordmark brand" aria-label="Satyapriya Krishna homepage">Satyapriya Krishna<span>.</span></a>
+<nav aria-label="Main">
+<a href="#tracker" data-page="tracker">Tracker</a>
+<a href="#frameworks" data-page="frameworks">Framework index</a>
+<a href="#library" data-page="library">Research library</a>
+<a href="#method" data-page="method">Methodology</a>
+</nav>
+<div id="actions"></div>
+</div></header>
+<main>
+<section id="hero"><div class="narrow hero-in">
+<canvas id="terrain" aria-hidden="true" width="720" height="260"></canvas>
+<div id="intro">
+<h1>Cyber Threat Tracker</h1>
+<p>Explore how AI agents are used in cyber operations, what investigators have observed, and which safeguards have been tested.</p>
+</div>
+</div></section>
+<div class="narrow" id="explorer" tabindex="-1">
+<div id="toolbar"></div>
+<div id="filters"></div>
+<div id="result-summary" class="sr" role="status"></div>
+<div id="results"><p class="loading">Loading the evidence index…</p><noscript>This interactive tracker requires JavaScript. <a href="tracker.json">Read the evidence data</a> or <a href="sources.json">view the source index</a>.</noscript></div>
+</div>
+</main>
+<footer><div class="narrow footer foot">
+<div><a href="/">© 2026 Satyapriya Krishna</a></div>
+<div><a href="#method">Evidence criteria</a><a href="assets/NOTICES.txt" target="_blank" rel="noopener">Data credits</a><a href="#top" id="backtop">Top</a></div>
+</div></footer>
+<dialog id="detail" aria-labelledby="dialog-title"></dialog>
+<div id="toast" class="notice" role="status"></div>
+</body>
+</html>
