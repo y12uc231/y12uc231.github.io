@@ -173,7 +173,7 @@ function render(reset=true){
   $('#domains')?.remove();
   document.body.dataset.outcomes=String(tab==='outcomes');
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.page===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  document.title=(nav==='tracker'?'':kinds[nav]+' · ')+'Cyber Threat Tracker · Satyapriya Krishna';
+  document.title=(nav==='tracker'?'':kinds[nav]+' · ')+'Cyber Threat Tracker';
   const date=new Date(data.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   hero.innerHTML='<h1>'+(track?'Cyber Threat Tracker':kinds[nav])+'</h1><p>'+desc[nav]+'</p><div class="meta">'+I('calendar',16)+(states.through?'Through '+formatDate(states.through):'Evidence through '+date)+'<span></span>'+anchor('library',I('book',16)+format(sources.length)+' sources')+(track?'<span class="framework-count"></span><a class="framework-count" href="#frameworks">'+I('layers',16)+format(fw.rows.length)+' techniques</a>':'')+'</div>';
   $('#actions').innerHTML=['method','glossary'].includes(tab)?action('print',I('print',16)+'Print','btn'):action('export',I('download',16)+'Export CSV','btn');
@@ -440,7 +440,7 @@ function closeDetail(){
   else if(opening?.getAttribute('href'))[...document.querySelectorAll('.entry')].find(a=>a.getAttribute('href')===opening.getAttribute('href'))?.focus({preventScroll:true});
 }
 function dismiss(){
-  route({item:'',compare:''},'replace',false);closeDetail();document.title=(track?'':kinds[tab]+' · ')+'Cyber Threat Tracker · Satyapriya Krishna';
+  route({item:'',compare:''},'replace',false);closeDetail();document.title=(track?'':kinds[tab]+' · ')+'Cyber Threat Tracker';
 }
 function method(){
   const defs=(map,guard)=>'<dl>'+Object.entries(map).map(([k,d])=>'<div><dt>'+badge(k,guard)+'</dt><dd>'+H(d)+'</dd></div>').join('')+'</dl>';
