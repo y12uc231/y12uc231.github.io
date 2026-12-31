@@ -28,14 +28,14 @@ function counts(values) {
   return result;
 }
 
-test('the December snapshot distinguishes 18 threat topics from five outcomes', () => {
+test('the December snapshot distinguishes 25 threat vectors from five outcomes', () => {
   assert.equal(date, '2026-12-30');
   assert.equal(edition, '2026.12');
   const ids = topics.map(t => t.id);
   unique(ids, 'topic IDs');
-  assert.deepEqual(counts(ids.map(id => id[0])), {A:3, B:4, C:4, D:3, E:4, F:5});
-  assert.deepEqual(counts(topics.map(t => t.status)), {Observed:14, Attempted:2, Demonstrated:5, Identified:2});
-  assert.deepEqual(counts(topics.map(t => t.control)), {Proposed:13, Guidance:5, 'Lab tested':3, 'Field use':2});
+  assert.deepEqual(counts(ids.map(id => id[0])), {A:4, B:6, C:6, D:4, E:5, F:5});
+  assert.deepEqual(counts(topics.map(t => t.status)), {Observed:23, Attempted:2, Demonstrated:3, Identified:2});
+  assert.deepEqual(counts(topics.map(t => t.control)), {Proposed:12, Guidance:11, 'Lab tested':4, 'Field use':3});
   for (const t of topics) {
     required(t, ['title', 'summary', 'finding', 'defense', 'defenseNote', 'measure', 'gap', 'scope', 'keywords', 'icon'], t.id);
     for (const [index, value] of [[families, t.id[0]], [statuses, t.status], [defenses, t.control], [domains, t.domain]]) {
@@ -52,9 +52,9 @@ test('the library merges seven overlapping works and retains source locators and
     dojo:'2406.13352', armor:'2602.07918', folk:'2603.11214', safiron:'2510.09781',
     kim:'2603.11088', android:'2410.17520', turan:'2606.08919'
   });
-  assert.equal(cited.length, 94);
+  assert.equal(cited.length, 107);
   assert.equal(papers.length, 436);
-  assert.equal(entries.length, 523);
+  assert.equal(entries.length, 536);
   unique(papers.map(s => s.arxiv), 'research identifiers');
   unique(entries.map(([, s]) => s.url), 'source URLs');
   for (const [id, s] of entries) {
@@ -125,7 +125,7 @@ test('each finding cites a source and related reading stays separate from the ev
     assert.deepEqual(new Set(t.refs), cited, `${t.id} source list differs from inline citations`);
     for (const id of cited) assert.ok(sources[id]?.where || t.history.some(e=>e.ref===id && e.basis && sources[id]?.arxiv), `${t.id} lacks a locator for ${id}`);
     if (t.control !== 'Proposed') {
-      assert.ok(t.defenseRefs.some(id => sources[id].type === expected[t.control]), `${t.id} lacks support for ${t.control}`);
+      assert.ok(t.defenseRefs.some(id => sources[id].type === expected[t.control] || (sources[id].type==='Field report' && sources[id].alsoSupports?.includes(t.control))), `${t.id} lacks support for ${t.control}`);
     }
     for (const id of t.reading) {
       assert.ok(sources[id]?.arxiv, `${t.id} missing related work ${id}`);
@@ -197,13 +197,13 @@ test('framework IDs resolve to the correct MITRE routes and have no dangling or 
   }
 });
 
-test('topic mappings resolve to 21 techniques, one tactic and one OWASP risk', () => {
+test('topic mappings resolve to 27 distinct techniques, one tactic and one OWASP risk', () => {
   const codes = {
-    A1:'T1591', A2:'T1566.002', A3:'T1684.001',
-    B1:'T1190', B2:'API1:2023', B3:'TA0002', B4:'AML.T0051.001',
-    C1:'T1528', C2:'T1210', C3:'T1098', C4:'T1518.001',
-    D1:'T1199', D2:'T1195.002', D3:'AML.T0081',
-    E1:'T1698', E2:'AML.T0080.000', E3:'T1611', E4:'AML.T0118',
+    A1:'T1591', A2:'T1566.002', A3:'T1684.001', A4:'T1528',
+    B1:'T1190', B2:'API1:2023', B3:'TA0002', B4:'AML.T0051.001', B5:'T1176.001', B6:'T1565.001',
+    C1:'T1528', C2:'T1210', C3:'T1098', C4:'T1518.001', C5:'T1136', C6:'T1078.004',
+    D1:'T1199', D2:'T1195.002', D3:'AML.T0081', D4:'T1195.001',
+    E1:'T1698', E2:'AML.T0080.000', E3:'T1611', E4:'AML.T0118', E5:'AML.T0053',
     F1:'T1567.002', F2:'T1496.004', F3:'T1490', F4:'T0826', F5:'T1685.007'
   };
   assert.deepEqual(Object.fromEntries(topics.map(t => [t.id, t.code])), codes);
@@ -312,9 +312,9 @@ test('monthly views exclude future incidents, proposals, results and later synth
 
 test('research ordering puts field gaps first and limits positive claims to dated results',()=>{
   const ordered=topics.filter(t=>t.id[0]!=='F').sort(byPriority);
-  assert.deepEqual(ordered.map(priority),[...Array(9).fill(0),1,1,...Array(5).fill(2),3,3]);
-  assert.ok(ordered.slice(0,9).every(t=>t.status==='Observed'&&['Proposed','Guidance'].includes(t.control)));
-  assert.deepEqual(topics.filter(t=>priority(t)===3).map(t=>t.id),['D2','E1','F5']);
+  assert.deepEqual(ordered.map(priority),[...Array(16).fill(0),1,1,1,...Array(3).fill(2),3,3,3]);
+  assert.ok(ordered.slice(0,16).every(t=>t.status==='Observed'&&['Proposed','Guidance'].includes(t.control)));
+  assert.deepEqual(topics.filter(t=>priority(t)===3).map(t=>t.id),['D2','E1','E5','F5']);
   assert.ok(ordered.every(t=>!t.safeguard.result||t.safeguard.ref));
 });
 test('glossary terms point to real entries',()=>{
@@ -327,7 +327,7 @@ test('glossary terms point to real entries',()=>{
 
 test('a threat vector has a route and a potential consequence independent of stage and outcome', () => {
   const vectors = topics.filter(t => t.id[0] !== 'F');
-  assert.equal(vectors.length, 18);
+  assert.equal(vectors.length, 25);
   for (const t of vectors) {
     required(t.vector, ['route', 'risk'], t.id);
     assert.notEqual(t.vector.route, t.title);
@@ -365,7 +365,7 @@ test('both impact sort directions put unrated entries last',()=>{
   for(const low of [false,true]){
     const levels=topics.filter(t=>t.vector).sort((a,b)=>byImpact(a,b,low)).map(t=>impact(t).level);
     const scored=levels.filter(Boolean);
-    assert.deepEqual(scored,[1,2,2,2,3,3,3,3,3].sort((a,b)=>low?a-b:b-a));
+    assert.deepEqual(scored,[1,1,...Array(6).fill(2),...Array(10).fill(3)].sort((a,b)=>low?a-b:b-a));
     assert.ok(levels.slice(scored.length).every(l=>l===null));
   }
 });
@@ -385,17 +385,38 @@ test('the About chart covers the dated threat vectors and counts each field sour
   assert.equal(series[0].month,'2023-01');
   assert.equal(series.at(-1).month,'2026-12');
   assert.equal(series.at(-13).total,8);
-  assert.equal(series.at(-13).counts.Observed,3);
-  assert.deepEqual(series.at(-1).counts,{Identified:2,Demonstrated:3,Attempted:2,Observed:11});
-  assert.equal(series.at(-1).gaps,9);
+  assert.equal(series.at(-13).counts.Observed,4);
+  assert.deepEqual(series.at(-1).counts,{Identified:2,Demonstrated:1,Attempted:2,Observed:20});
+  assert.equal(series.at(-1).gaps,16);
   const ids=series.flatMap(row=>row.reports);
-  assert.equal(ids.length,14);
+  assert.equal(ids.length,24);
   unique(ids,'observed source IDs across months');
-  assert.deepEqual(series.at(-1).reports.sort(),['cloudflare','crowd']);
+  assert.deepEqual(series.at(-1).reports.sort(),['cloudflare','crowd','msupdate']);
   for(const row of series){
     assert.equal(Object.values(row.counts).reduce((n,i)=>n+i,0),row.total);
     const current=snapshot({topics,date},row.month).filter(t=>t.id[0]!=='F');
     assert.equal(row.total,current.length);
     assert.equal(row.cumulative,new Set(current.flatMap(t=>t.history.filter(e=>e.stage==='Observed').map(e=>e.ref))).size);
   }
+});
+
+
+test('new field reports change only the stages they document, at publication',()=>{
+  const at=(id,m)=>snapshot({topics,date},m).find(t=>t.id===id);
+  assert.equal(at('B3','2025-07').status,'Attempted');
+  assert.equal(at('B3','2025-11').status,'Observed');
+  assert.equal(at('D1','2026-09').status,'Attempted');
+  assert.equal(at('D1','2026-10').status,'Observed');
+  assert.equal(at('A2','2026-03').status,'Demonstrated');
+  assert.equal(at('A2','2026-04').status,'Observed');
+  assert.equal(at('E1','2026-04').status,'Attempted');
+  assert.equal(impact(at('E1','2026-04')).level,null);
+  assert.equal(at('C6','2026-10'),undefined);
+  assert.equal(at('C6','2026-11').status,'Observed');
+  const shared=topics.filter(t=>t.history.some(e=>e.ref==='msphish'&&e.stage==='Observed'));
+  assert.deepEqual(shared.map(t=>t.id),['A2','A4']);
+  assert.equal(monthlyCoverage({topics,date}).flatMap(m=>m.reports).filter(id=>id==='msphish').length,1);
+  const vectors=topics.filter(t=>t.vector);
+  assert.equal(new Set(vectors.flatMap(t=>t.refs)).size,49);
+  assert.equal(vectors.filter(t=>impact(t).level).length,18);
 });

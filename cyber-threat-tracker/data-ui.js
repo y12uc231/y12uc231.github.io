@@ -11,7 +11,7 @@ export const statuses = {
 export const defenses = {
   'Field use':'Investigators documented a relevant control in use. Its effect on other incidents remains uncertain.',
   'Lab tested':'Researchers evaluated a relevant defense under controlled conditions. Each entry explains the behavior they measured.',
-  Guidance:'A standard or public body recommends a relevant control. This entry has no direct test of its effectiveness.',
+  Guidance:'A published source recommends the safeguard. We found no direct test in the cited evidence.',
   Proposed:'A candidate control or check for this scenario. Its effectiveness remains unverified here.'
 };
 export const domains={atlas:'ATLAS', enterprise:'ATT&CK Enterprise', mobile:'ATT&CK Mobile', ics:'ATT&CK ICS', owasp:'OWASP API'};
@@ -20,12 +20,9 @@ export const tests={adaptive_strong:'Tailored with feedback or search',adaptive_
 export const palette={Observed:'field',Attempted:'attempt',Demonstrated:'lab',Identified:'identified','Field use':'field','Lab tested':'lab',Guidance:'blue',Proposed:'neutral',Realized:'field',Feasible:'identified',Exercise:'lab',Incident:'field',Campaign:'blue',Research:'neutral'};
 export const kinds={tracker:'Threat vectors',outcomes:'Outcomes',frameworks:'Framework index',library:'Research library',glossary:'Glossary',method:'Methodology',about:'About'};
 export const desc={
-  tracker:'This tracker helps ML researchers follow cyber threat vectors involving AI agents. It shows the current stage of each vector and which safeguards have been tested.',
-  frameworks:'Browse techniques across MITRE ATT&CK and ATLAS. Follow links to documented cases, relevant controls and tracker assessments.',
-  library:'Search the papers, incident reports, policies and datasets behind the tracker. Open a source to find its original publication and related topics.',
-  glossary:'Look up a security term, search in everyday language or enter a framework ID. Each explanation leads to an example in the tracker.',
-  about:'The Cyber Threat Tracker is a public research tool for following cyber threat vectors involving AI agents. It shows the stage of each vector, its reported impact and the evidence for safeguards.',
-  method:'How the evidence is selected, what the labels mean, and where the record leaves questions open.'
+  tracker:'Track cyber threat vectors involving AI agents, the harm reported and the safeguards tested so far.',
+  outcomes:'One incident can have several consequences, from data exposure to service interruptions.',
+  about:'The Cyber Threat Tracker connects cybersecurity investigations with research on AI agents. Each entry follows a threat vector from the first public evidence to any reported harm and tests of safeguards.'
 };
 export function escape(value) {
   return String(value??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));

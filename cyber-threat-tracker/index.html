@@ -16,8 +16,8 @@
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/portfolio.css">
-<link rel="stylesheet" href="tracker.css?v=9">
-<script type="module" src="app.js?v=9"></script>
+<link rel="stylesheet" href="tracker.css?v=10">
+<script type="module" src="app.js?v=10"></script>
 </head>
 <body>
 <a class="skip" href="#explorer">Skip to results</a>
@@ -38,7 +38,7 @@
 <section id="hero"><div class="narrow hero-in">
 <div id="intro">
 <h1>Cyber Threat Tracker</h1>
-<p>This tracker helps ML researchers follow cyber threat vectors involving AI agents. It shows the current stage of each vector and which safeguards have been tested.</p>
+<p>Track cyber threat vectors involving AI agents, the harm reported and the safeguards tested so far.</p>
 </div>
 <aside id="overview" aria-label="Evidence by stage" hidden></aside>
 </div></section>
@@ -51,6 +51,7 @@
 </main>
 <footer><div class="narrow footer foot">
 <div><span>Author · <a href="/">Satyapriya Krishna</a></span></div>
+<div id="collection-links"></div>
 <div><a href="#method">Evidence criteria</a><a href="assets/NOTICES.txt" target="_blank" rel="noopener">Data credits</a><a href="#top" id="backtop">Top</a></div>
 </div></footer>
 <template id="about-page">
@@ -74,10 +75,10 @@
 </section>
 <section class="about-key">
 <h2>What the tracker contributes</h2>
-<p>Incident reports describe what happened. Lab studies show what researchers tested. Each entry connects the two, links to the original evidence and suggests a test for a remaining gap. You can compare entries or export the data for your own research.</p>
+<p>A lab test may measure whether an agent followed an instruction, while an incident report describes whose data it exposed. The tracker links each finding to its source and proposes an experiment to test what remains uncertain.</p>
 </section>
-<h2>How to read a threat vector</h2>
-<p>A threat vector is a route to a security failure. Here, an AI assistant can request invoices through a billing app. Switch users to see whose records it should be allowed to read.</p>
+<h2>An example from a billing app</h2>
+<p>A threat vector is a route to a security failure. In this example, an assistant can request invoices through a billing app. Which invoices it should receive depends on who made the request.</p>
 <figure class="access-demo" aria-labelledby="demo-title">
   <div class="demo-controls"><strong id="demo-title">Who is the assistant helping?</strong>
     <div class="demo-options" role="group" aria-label="Choose a user">
@@ -89,38 +90,38 @@
   <figcaption aria-live="polite"></figcaption>
 </figure>
 <div class="example-assessment"></div>
-<p class="example-note">In the <a href="#tracker?item=B2">reported case</a>, the app disclosed a private record. That is why the stage is <strong>Observed</strong> and the impact is <strong>2/4</strong>. The diagram shows how the app should handle requests.</p>
+<p class="example-note">In the <a href="#tracker?item=B2">reported incident</a>, the app disclosed another customer’s record. The diagram shows the expected behavior.</p>
 <section class="about-key">
 <h2>What the four stages mean</h2>
-<p>The circled stage shows the strongest evidence for that use of AI. Dates mark the earliest reports in our collection. A field report can appear before a lab test.</p>
+<p>The circle marks the strongest evidence so far. Dates show the earliest report we found for each stage. A dash means we found none.</p>
 <div class="stage-key"></div>
 </section>
 <section class="about-key">
 <h2>How we rate impact</h2>
-<p>Our four-point scale rates the most serious consequence documented for each entry by the selected month. It doesn’t predict future damage or tell us how much harm AI added.</p>
+<p>The score reflects the most serious documented consequence in a linked incident. An incident can involve several threat vectors. The score does not isolate the harm caused by one vector or by AI.</p>
 <div class="impact-guide"></div>
-<p><strong>Unknown</strong> means investigators observed the action but couldn’t establish its consequences. <strong>No field outcome</strong> means there’s no confirmed result in a real system. Both appear last when you sort by impact.</p>
+<p><strong>Unknown</strong> means investigators observed the action but couldn’t establish its consequences. <strong>No field outcome</strong> means there’s no confirmed result in a real system. Neither receives a score.</p>
 </section>
 <section class="about-key">
-<h2>What the safeguard label means</h2>
-<p>A safeguard can be <strong>proposed</strong>, recommended in <strong>guidance</strong>, <strong>lab tested</strong> or in <strong>field use</strong>. In the invoice example, guidance recommends checking permission for each record. We found no direct test of that safeguard in the cited reports.</p>
+<h2>Safeguards</h2>
+<p>A safeguard can be <strong>proposed</strong>, recommended in <strong>guidance</strong>, <strong>lab tested</strong> or in <strong>field use</strong>. For example, OWASP recommends checking access to each invoice. The sources for this case give no direct test of that check.</p>
 </section>
 <h2>Contribute</h2>
-<p>I’m writing a paper about the tracker. If you’d like to collaborate or suggest a study or incident, <a href="mailto:spkrishnaofficial@gmail.com?subject=Cyber%20Threat%20Tracker">get in touch</a>.</p>
-<div class="about-links"><a href="#tracker">Explore the tracker →</a><a href="#glossary">Glossary</a><a href="#method">Methods</a></div>
+<p><a href="mailto:spkrishnaofficial@gmail.com?subject=Cyber%20Threat%20Tracker">Contact the author</a> about research collaborations, new evidence or corrections.</p>
+<div class="about-links"><a href="#tracker">Tracker →</a><a href="#glossary">Glossary</a><a href="#method">Methods</a></div>
 </article>
 </template>
 <dialog id="incident-dialog" aria-labelledby="report-title">
 <div class="dialogtools"><button type="button" aria-label="Close incident form" id="report-close" class="icon dismiss">×</button></div>
 <form id="report-form" method="dialog" autocomplete="off">
 <h2 id="report-title">Report a cyber incident</h2>
-<p>Suggest an incident involving AI for the tracker. The author will review your email before adding anything to the site.</p>
-<p class="report-note">Share only public information. Leave out personal details, passwords, private logs and confidential files. This form is for research contributions, not emergency response.</p>
+<p>The author reviews reports before publication. For emergencies, contact your security team.</p>
+<p class="report-note">Share only public information. Leave out personal details, passwords, private logs and confidential files.</p>
 <label for="report-text">What happened, and how was AI involved?</label>
-<textarea id="report-text" rows="5" maxlength="650" required placeholder="A few sentences are enough. Include a tracker ID if you know it."></textarea>
+<textarea id="report-text" rows="5" maxlength="650" required></textarea>
 <label for="report-source">Public source <span>(optional)</span></label>
 <input type="url" id="report-source" inputmode="url" maxlength="400" pattern="https?://.+" title="Enter a public http or https URL" placeholder="https://">
-<p class="report-to">Your email app will open a draft to <strong id="report-address">spkrishnaofficial@gmail.com</strong>. Review it and press Send in your email app.</p>
+<p class="report-to">Draft to <strong id="report-address">spkrishnaofficial@gmail.com</strong></p>
 <div class="report-buttons"><button class="btn strong" type="submit">Open email draft</button><button class="btn" type="button" id="copy-report">Copy report</button></div>
 <div id="report-feedback" role="status" aria-live="polite"></div>
 <textarea aria-label="Report to copy" id="manual-report" rows="6" hidden readonly></textarea>

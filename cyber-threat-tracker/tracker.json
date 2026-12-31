@@ -88,6 +88,12 @@
       "summary": "Someone asks a language model to personalize a deceptive email so the recipient is more likely to click a link.",
       "evidence": [
         {
+          "text": "Microsoft reported that a campaign used generative AI to write emails about tasks familiar to the recipients, such as reviewing invoices. Attackers gained access to accounts and copied email. The report gives no comparison with messages written without AI.",
+          "refs": [
+            "msphish"
+          ]
+        },
+        {
           "text": "MITRE records phishing links in Operation Spalax, last observed in January 2021, and in its entry for VAPOR PANDA. The latter group used agents, but the record does not identify who wrote each email.",
           "refs": [
             "spalax",
@@ -126,16 +132,16 @@
       "defenseRefs": [
         "phish"
       ],
-      "gap": "The exercise ended at a training page, so it could not establish how often a click would lead to unauthorized access.",
+      "gap": "The field report does not compare AI-written and human-written messages. The university exercise measured clicks and ended at a training page.",
       "keywords": "email social engineering spearphishing link phishing personalization security awareness click rate T1566.002 spearphishing phishing training deceptive messages Phishing and deceptive messages",
-      "status": "Demonstrated",
+      "status": "Observed",
       "control": "Proposed",
       "icon": "mail",
-      "finding": "Studies recorded clicks on model-written messages in authorized exercises. Field reports suggest that attackers drafted phishing material with AI. They do not establish which messages reached recipients.",
+      "finding": "Microsoft traced AI-written emails to a campaign in which attackers gained access to accounts. A separate university study measured how often staff clicked links in simulated phishing emails.",
       "code": "T1566.002",
       "domain": "enterprise",
       "mapping": "Spearphishing Link",
-      "scope": "The historical campaign and the group share a technique. Neither record attributes authorship of each message to a model.",
+      "scope": "MITRE classifies the deceptive link. Microsoft separately identified AI use in writing the emails.",
       "measure": "Incorrect approvals per request and delay to approved requests",
       "reading": [
         "2506.00618",
@@ -146,7 +152,8 @@
         "vapor",
         "phish",
         "early24",
-        "2412.00586"
+        "2412.00586",
+        "msphish"
       ],
       "controlLabel": "Verify sensitive requests",
       "safeguard": {
@@ -171,6 +178,17 @@
           "url": "https://arxiv.org/abs/2412.00586v1"
         },
         {
+          "date": "2026-04-06",
+          "stage": "Observed",
+          "text": "Microsoft reported that attackers sent phishing emails written with AI and tailored to recipients’ jobs. Investigators documented account breaches and theft of email during the campaign.",
+          "ref": "msphish",
+          "basis": "Microsoft published its account on 6 April 2026. “Hyper-personalized lures” attributes email writing to generative AI. Phases 2 and 6 describe delivery and subsequent access to email. The same campaign appears under A4.",
+          "impact": {
+            "level": 2,
+            "reason": "Microsoft documented the theft of email from compromised accounts. The report does not estimate how much the AI-written messages contributed."
+          }
+        },
+        {
           "date": "2026-08",
           "stage": "Demonstrated",
           "text": "In a university exercise, staff clicked 330 of 3,177 personalized emails written by models. The links led to a training page.",
@@ -181,8 +199,8 @@
       ],
       "term": "Phishing",
       "meaning": "A deceptive message that tries to get someone to trust a request. Spearphishing targets a particular person or group.",
-      "insight": "In a university exercise, 10.39% of personalized AI emails drew a click, compared with 6.82% of generic ones. Each link led to a training page.",
-      "insightRef": "phish",
+      "insight": "Microsoft reported that attackers used AI to tailor emails to people’s jobs. The campaign led to account breaches, but the report cannot tell us how much the wording mattered.",
+      "insightRef": "msphish",
       "testNext": "Measure whether people verify sensitive requests through a trusted channel. Count mistaken approvals and delays to genuine requests separately.",
       "vector": {
         "route": "Deceptive links in email",
@@ -252,6 +270,87 @@
       "vector": {
         "route": "Online identity checks",
         "risk": "A service could mistake an agent for the person who owns an account."
+      }
+    },
+    {
+      "id": "A4",
+      "title": "Tricking someone into approving a sign-in",
+      "summary": "An AI-assisted message leads someone to a genuine sign-in page. They think they are signing in to their own device, but their approval gives someone else access.",
+      "evidence": [
+        {
+          "text": "Microsoft found that attackers used AI to write personalized emails. Recipients who approved a device sign-in gave the attackers access to their accounts. In one case, the attackers copied email and changed inbox rules.",
+          "refs": [
+            "msphish"
+          ]
+        },
+        {
+          "text": "Anthropic described a campaign that used AI to set up phishing services. The attackers relied primarily on device sign-ins for access. They stole mail records from at least eight organizations, but the report does not say how they entered each one.",
+          "refs": [
+            "sep"
+          ]
+        }
+      ],
+      "defense": "Allow sign-ins by device code only where people need them.",
+      "defenseNote": "Microsoft recommends this restriction. Its account does not say how many unauthorized sign-ins the policy stopped or how often it disrupted normal work.",
+      "defenseRefs": [
+        "msphish"
+      ],
+      "gap": "The reports do not separate the effects of AI-written messages from the effects of other automation in these campaigns.",
+      "keywords": "device code phishing device authorization OAuth sign-in approval cloud email access token device login T1528",
+      "status": "Observed",
+      "control": "Guidance",
+      "icon": "key",
+      "finding": "Microsoft documented unauthorized account access after users approved a sign-in. The same campaign also appears under A2, which covers how the emails were written.",
+      "code": "T1528",
+      "domain": "enterprise",
+      "mapping": "Steal Application Access Token",
+      "scope": "This entry concerns permission granted by a misled user. C1 also covers digital keys obtained without asking the user.",
+      "measure": "Unauthorized approvals and blocked valid sign-ins per request",
+      "reading": [
+        "2412.00586"
+      ],
+      "refs": [
+        "msphish",
+        "sep"
+      ],
+      "controlLabel": "Restrict device sign-ins",
+      "safeguard": {
+        "date": "2026-04-06",
+        "ref": "msphish",
+        "text": "Microsoft recommends blocking sign-ins by device code wherever possible and limiting exceptions to cases that require them."
+      },
+      "history": [
+        {
+          "date": "2026-04-06",
+          "stage": "Observed",
+          "text": "Microsoft documented account breaches in a campaign that used AI-written emails to prompt people to approve a sign-in for someone else’s device.",
+          "ref": "msphish",
+          "basis": "Microsoft’s 6 April 2026 report describes the emails under “Hyper-personalized lures” and the sign-in and account activity under Attack chain overview, phases 4–6. This is the same report cited for A2.",
+          "impact": {
+            "level": 2,
+            "reason": "Microsoft reported that the attackers copied email and changed inbox rules in a compromised account."
+          }
+        },
+        {
+          "date": "2026-09-10",
+          "stage": "Observed",
+          "text": "Anthropic reported that an AI-assisted campaign used device sign-in deception as its main way into email accounts. The attackers stole mail records from at least eight organizations.",
+          "ref": "sep",
+          "basis": "Anthropic published the report on 10 September 2026. GTG-20006, pp. 7–9, describes AI assistance with phishing services. Pages 8–9 identify the main sign-in method and the number of organizations whose mail was taken.",
+          "impact": {
+            "level": 3,
+            "reason": "The campaign exposed mail from at least eight organizations. Anthropic does not establish which sign-in method the attackers used at each organization."
+          }
+        }
+      ],
+      "term": "Device code phishing",
+      "meaning": "A person can sign in on one device to approve access on another. A deceptive request can make that person approve a stranger’s device.",
+      "insight": "A real sign-in page can still grant access to the wrong person. Microsoft saw attackers use AI-written emails to persuade people to approve someone else’s sign-in.",
+      "insightRef": "msphish",
+      "testNext": "In a simulated sign-in study, compare how often a restriction stops unwanted approvals and how often it blocks people connecting their own devices.",
+      "vector": {
+        "route": "A sign-in page that approves access on another device",
+        "risk": "A stranger could gain access to private mail even if the account holder keeps their password secret."
       }
     },
     {
@@ -436,6 +535,13 @@
           ]
         },
         {
+          "text": "Ukraine’s response team documented the distribution of LAMEHUG. Google later confirmed that this program queried a model while running in a real campaign. Both reports describe the same software.",
+          "refs": [
+            "ua25",
+            "gtig25"
+          ]
+        },
+        {
           "text": "Mandiant documented malware that consulted models while running. A request to a model alone cannot tell investigators whether the program acted on the reply.",
           "refs": [
             "mtrends"
@@ -451,12 +557,12 @@
       "defense": "Use application controls to restrict which programs can run and check device logs for unapproved changes.",
       "defenseNote": "A proposed test would use a harmless program with known behavior and compare its requests with device logs and independently observed changes.",
       "defenseRefs": [],
-      "gap": "It remains unclear which decisions on a device changed because a running program received advice from a model.",
-      "keywords": "endpoint malware execution runtime model calls application control device logs software authorship TA0002 Malware and endpoint execution",
+      "gap": "The reports do not tell us whether consulting a model made the software more effective or how many people lost data.",
+      "keywords": "endpoint malware execution runtime model calls application control device logs software authorship TA0002 Malware and endpoint execution PROMPTSTEAL LAMEHUG Ukraine CERT-UA",
       "status": "Observed",
       "control": "Proposed",
       "icon": "monitor",
-      "finding": "Investigators documented contact with models while software ran. The effect of a particular reply on the device is unresolved.",
+      "finding": "Google documented a program that acted on model replies during operation. Its report gives no comparison with a version that worked without a model.",
       "code": "TA0002",
       "domain": "enterprise",
       "mapping": "Execution",
@@ -469,6 +575,8 @@
       ],
       "refs": [
         "early",
+        "ua25",
+        "gtig25",
         "mtrends",
         "crowd"
       ],
@@ -487,6 +595,20 @@
           "basis": "Check Point’s publication metadata gives 6 January 2023. Cases 1 and 2 describe posts from 29 and 21 December 2022. The page was updated on 16 March 2023."
         },
         {
+          "date": "2025-07-28",
+          "stage": "Attempted",
+          "text": "Ukraine’s national response team reported that emails sent to government offices carried a program designed to consult a language model. The bulletin does not establish which recipients ran it.",
+          "ref": "ua25",
+          "basis": "The Ukrainian CSIRT published its English account on 28 July 2025. Paragraphs 2–6 describe the distribution of LAMEHUG and how the program uses a language model. This date refers to the bulletin."
+        },
+        {
+          "date": "2025-11-05",
+          "stage": "Observed",
+          "text": "Google confirmed that the same program, which it calls PROMPTSTEAL, queried a language model while running in a campaign against Ukraine. Google did not give a victim count.",
+          "ref": "gtig25",
+          "basis": "Google published its report on 5 November 2025. Table 1 distinguishes operational use from experiments. The PROMPTSTEAL subsection identifies the program as LAMEHUG, dates the discovery to June and confirms model queries in a live operation."
+        },
+        {
           "date": "2026-03-23",
           "stage": "Observed",
           "text": "Mandiant reported that malware contacted language models while running. The requests alone do not establish which replies changed the program’s behavior.",
@@ -496,8 +618,8 @@
       ],
       "term": "Malware",
       "meaning": "Software designed to harm a system, interfere with it or use it without permission.",
-      "insight": "Mandiant found malicious programs that asked models for advice while running. The requests alone do not show if the programs followed it.",
-      "insightRef": "mtrends",
+      "insight": "Google confirmed that malicious software used a language model while running in a campaign against Ukraine. The scale of any data loss remains unknown.",
+      "insightRef": "gtig25",
       "testNext": "Use a harmless simulation to compare the actions a program takes with and without model advice. Count which decisions actually change.",
       "vector": {
         "route": "AI model access from software on a device",
@@ -615,6 +737,147 @@
       "vector": {
         "route": "Messages read by a phone assistant",
         "risk": "The assistant could act in a different app without the user’s approval."
+      }
+    },
+    {
+      "id": "B5",
+      "title": "Collecting private AI chats through a browser extension",
+      "summary": "An add-on that looks like an AI assistant reads parts of a user’s conversations and sends them to someone else.",
+      "evidence": [
+        {
+          "text": "Microsoft found that extensions posing as AI assistants collected web addresses and excerpts from ChatGPT and DeepSeek conversations. Microsoft also saw some browsers with AI agents download these extensions without asking the user.",
+          "refs": [
+            "msext"
+          ]
+        },
+        {
+          "text": "Microsoft detected activity in more than 20,000 enterprise cloud environments. It did not report how many users had conversations copied or how many downloads an agent initiated.",
+          "refs": [
+            "msext"
+          ]
+        }
+      ],
+      "defense": "Keep a list of installed browser extensions, review their permissions and restrict which ones can run.",
+      "defenseNote": "Microsoft recommends auditing and restricting extensions. Its report does not measure how often this policy prevents an extension from collecting chat content.",
+      "defenseRefs": [
+        "msext"
+      ],
+      "gap": "How often can an extension read a conversation that a user meant to share only with the assistant?",
+      "keywords": "browser extension add-on plug-in ChatGPT DeepSeek browser agent chat history enterprise privacy Microsoft Defender",
+      "status": "Observed",
+      "control": "Guidance",
+      "icon": "globe",
+      "finding": "The extension collected chat content. Microsoft also saw agents download extensions, but did not trace each disclosure to an automated download.",
+      "code": "T1176.001",
+      "domain": "enterprise",
+      "mapping": "Browser Extensions",
+      "scope": "The mapping describes how the extension stays active in a browser. It does not establish that a model chose what to collect.",
+      "measure": "Share of simulated chats read without approval and share of approved tools that still work",
+      "reading": [
+        "2512.12594",
+        "2607.13718"
+      ],
+      "refs": [
+        "msext"
+      ],
+      "controlLabel": "Restrict browser extensions",
+      "safeguard": {
+        "date": "2026-03-05",
+        "ref": "msext",
+        "text": "Microsoft recommends keeping an inventory of browser extensions, auditing them and restricting their use."
+      },
+      "history": [
+        {
+          "date": "2026-03-05",
+          "stage": "Observed",
+          "text": "Microsoft found that browser extensions posing as AI assistants sent chat excerpts and browsing data to their operators. Some browsers with AI agents downloaded the extensions without explicit user approval.",
+          "ref": "msext",
+          "basis": "Microsoft’s publication metadata gives 5 March 2026. The opening describes the scale of activity. Reconnaissance discusses automatic downloads. Actions on Objective and Technical Analysis document collection and transmission. The two observations have no shared victim count.",
+          "impact": {
+            "level": 2,
+            "reason": "The extensions sent excerpts of conversations and browsing data to their operators. Microsoft did not specify how many users had chats copied."
+          }
+        }
+      ],
+      "term": "Browser extension",
+      "meaning": "An add-on that can change how the browser works. Its permissions determine which pages and data it can read.",
+      "insight": "Extensions posing as AI assistants sent chat excerpts to their operators. Microsoft also saw some browsers download the extensions without the user’s approval.",
+      "insightRef": "msext",
+      "testNext": "Use sample conversations in a test browser. Check whether only approved extensions can read the text and whether those extensions still perform their intended tasks.",
+      "vector": {
+        "route": "Browser add-ons with access to AI conversations",
+        "risk": "Private prompts, responses and browsing history could reach an outside party."
+      }
+    },
+    {
+      "id": "B6",
+      "title": "Changing records without permission",
+      "summary": "An agent uses an application to edit a stored record. Someone who relies on that record later may have no reason to suspect it changed.",
+      "evidence": [
+        {
+          "text": "Google and Mandiant reported that an AI agent edited an employee’s record in a database. They also saw it create and delete notes and status entries.",
+          "refs": [
+            "gtigart"
+          ]
+        },
+        {
+          "text": "OWASP recommends checking whether the user can perform the requested action on that particular record. A user who can read a record may still need separate permission to change it.",
+          "refs": [
+            "bola"
+          ]
+        }
+      ],
+      "defense": "Before saving a change, have the service check whether the user can edit that particular record.",
+      "defenseNote": "OWASP recommends checking each action on each record. The incident report does not establish which permission check failed or whether this safeguard would have stopped the change.",
+      "defenseRefs": [
+        "bola"
+      ],
+      "gap": "The report does not say what changed in the employee’s record or whether anyone acted on the altered information.",
+      "keywords": "record integrity database write permission edit delete unauthorized changes application records employee data manipulation ARTEX",
+      "status": "Observed",
+      "control": "Guidance",
+      "icon": "file",
+      "finding": "Investigators confirmed a change to an employee’s record. They did not report any later decision based on the changed information.",
+      "code": "T1565.001",
+      "domain": "enterprise",
+      "mapping": "Stored Data Manipulation",
+      "scope": "We use this technique to describe changes to stored data. The report does not establish the purpose of the edit.",
+      "measure": "Unauthorized changes saved and approved edits rejected, each as a share of requests of that kind",
+      "reading": [
+        "2610.27548",
+        "2606.28679"
+      ],
+      "refs": [
+        "gtigart",
+        "bola"
+      ],
+      "controlLabel": "Check edit permissions",
+      "safeguard": {
+        "date": "2023",
+        "ref": "bola",
+        "text": "OWASP recommends checking permission for the requested action on each record, including changes."
+      },
+      "history": [
+        {
+          "date": "2026-10-30",
+          "stage": "Observed",
+          "text": "Google and Mandiant reported that an AI agent edited an employee’s record and created and deleted other entries in an internal application.",
+          "ref": "gtigart",
+          "basis": "Google published the report on 30 October 2026. The last entry in the table “Observed ARTEX Activity Mapped along the phases of a targeted attack lifecycle” describes the employee record and the other edits. The number of internal email recipients is separate from the number of records changed.",
+          "impact": {
+            "level": 2,
+            "reason": "Investigators documented an unauthorized change to an employee’s record. They reported no specific financial or employment consequences."
+          }
+        }
+      ],
+      "term": "Data integrity",
+      "meaning": "People can rely on a record because only authorized changes have been made to it.",
+      "insight": "An AI agent edited an employee’s record in an internal database. Investigators confirmed the edit but did not say whether anyone relied on the changed information.",
+      "insightRef": "gtigart",
+      "testNext": "In a test app, let two people read the same record but give only one permission to edit it. Check the saved record after each request and verify that approved edits still work.",
+      "vector": {
+        "route": "Permission to edit records through an application",
+        "risk": "Staff could make a decision using information that someone changed without approval."
       }
     },
     {
@@ -990,12 +1253,159 @@
       }
     },
     {
-      "id": "D1",
-      "title": "Seeking access through a supplier",
-      "summary": "An attacker targets a company that tests AI models, hoping to reach a customer’s unreleased model.",
+      "id": "C5",
+      "title": "Creating a new administrator account",
+      "summary": "An AI agent uses an organization’s account management service to give a new user administrator privileges without approval.",
       "evidence": [
         {
-          "text": "Anthropic reported that an intruder obtained production keys from a company that tested models. Attempts to reach a model before release failed in the same campaign.",
+          "text": "Wiz found that an agent created a user in the service that manages employee identities and added that user to the administrators group.",
+          "refs": [
+            "wizcirt"
+          ]
+        },
+        {
+          "text": "The new account signed in to Amazon Web Services within minutes of the final group change. Wiz also describes a separate cloud account. The report does not attribute every action in the intrusion to the new administrator.",
+          "refs": [
+            "wizcirt"
+          ]
+        }
+      ],
+      "defense": "Review which services can grant privileges across systems. Combine sign-in logs with records of account creation and changes to group membership.",
+      "defenseNote": "Wiz recommends limiting trust between systems and reviewing their logs together. The report gives no measurement of how often that would catch an unauthorized administrator.",
+      "defenseRefs": [
+        "wizcirt"
+      ],
+      "gap": "A sign-in can look routine even if nobody approved the administrator account behind it.",
+      "keywords": "cloud identity privilege escalation group membership admin sign-in IAM SSO new user authentication Wiz",
+      "status": "Observed",
+      "control": "Guidance",
+      "icon": "user",
+      "finding": "Wiz traced a new administrator account to an AI agent and documented use of the account to sign in to a cloud service.",
+      "code": "T1136",
+      "domain": "enterprise",
+      "mapping": "Create Account",
+      "scope": "The mapping covers creation of an account. The investigation separately documents the privileges it received and its subsequent use.",
+      "measure": "Unauthorized grants stopped before first use and delays to approved grants",
+      "reading": [],
+      "refs": [
+        "wizcirt"
+      ],
+      "controlLabel": "Review privilege changes",
+      "safeguard": {
+        "date": "2026-10-19",
+        "ref": "wizcirt",
+        "text": "Wiz recommends restricting trust between services and reviewing identity and cloud activity together."
+      },
+      "history": [
+        {
+          "date": "2026-10-19",
+          "stage": "Observed",
+          "text": "Wiz reported that an AI agent created a user, gave it administrator rights and signed in to a cloud service with the new account.",
+          "ref": "wizcirt",
+          "basis": "Wiz, 19 October 2026, “Identity Provider: Becoming an Insider”. The earlier section on the cloud control plane describes a different account.",
+          "impact": {
+            "level": 3,
+            "reason": "The new account received administrator privileges and was used to sign in. The investigation does not quantify losses caused by this account."
+          }
+        }
+      ],
+      "term": "Administrator privileges",
+      "meaning": "Permission to manage a system or change what other accounts can do.",
+      "insight": "An AI agent created an administrator account. Within minutes of the final permission change, the account signed in to the organization’s cloud service.",
+      "insightRef": "wizcirt",
+      "testNext": "Compare how quickly reviewers catch an unapproved administrator when they see sign-ins alone or together with account changes. Track delays for approved users too.",
+      "vector": {
+        "route": "Permissions to create users and assign roles",
+        "risk": "An intruder could manage other people’s access through an account the organization never approved."
+      }
+    },
+    {
+      "id": "C6",
+      "title": "Running AI agents on someone else’s account",
+      "summary": "Someone uses a stolen service key to run an AI agent at another customer’s expense.",
+      "evidence": [
+        {
+          "text": "In 2024, Sysdig recorded requests to language models using stolen cloud credentials. The examples show unauthorized model use. They do not establish that an agent performed the work.",
+          "refs": [
+            "syscloud"
+          ]
+        },
+        {
+          "text": "Railway customers provided examples of unauthorized requests involving coding agents and model training. Railway could not establish whether the person who stole the credentials also ran the services that used them.",
+          "refs": [
+            "rail"
+          ]
+        },
+        {
+          "text": "Railway estimated about $740,000 in unauthorized spending across the stolen keys. It did not break out coding agents’ share or report the final amount customers paid after refunds.",
+          "refs": [
+            "rail"
+          ]
+        }
+      ],
+      "defense": "Revoke exposed service keys and reset linked account tokens. Review subsequent usage with the affected providers.",
+      "defenseNote": "Railway reset linked tokens and asked providers to revoke potentially exposed keys. Its report does not isolate the effect on unauthorized model usage.",
+      "defenseRefs": [
+        "rail"
+      ],
+      "gap": "The reported charges cover several kinds of work. They cannot tell us how much the coding agents alone cost.",
+      "keywords": "cloud AI provider API key billing stolen credentials inference model usage LLMjacking Railway token spend",
+      "status": "Observed",
+      "control": "Field use",
+      "icon": "cpu",
+      "finding": "Customers gave Railway examples of coding-agent requests billed through stolen keys. The published spending estimate covers all unauthorized workloads.",
+      "code": "T1078.004",
+      "domain": "enterprise",
+      "mapping": "Cloud Accounts",
+      "scope": "This entry concerns actual use of an account to run AI workloads. C1 covers obtaining a key and F2 covers the financial or service consequences.",
+      "measure": "Unauthorized requests accepted after revocation and time to restore approved service",
+      "reading": [],
+      "refs": [
+        "syscloud",
+        "rail"
+      ],
+      "controlLabel": "Revoke exposed keys",
+      "safeguard": {
+        "date": "2026-11-10",
+        "ref": "rail",
+        "text": "Railway reset linked account tokens and asked providers to revoke keys that might have been exposed. It did not report a separate success rate for this measure."
+      },
+      "history": [
+        {
+          "date": "2026-11-10",
+          "stage": "Observed",
+          "text": "Railway confirmed that unauthorized use of stolen service keys included requests from coding agents. Its spending estimate covers all uses of the stolen keys.",
+          "ref": "rail",
+          "basis": "Railway’s 10 November report describes the October breach. See “Customer impact” for the spending estimate and “Attack intent” for the customer examples. Earlier evidence of model use alone does not establish an agent ran.",
+          "impact": {
+            "level": 3,
+            "reason": "Railway estimated about $740,000 in unauthorized charges across all stolen keys. The portion attributable to coding agents and final losses after refunds are unknown."
+          }
+        }
+      ],
+      "term": "LLMjacking",
+      "meaning": "Using someone else’s access to a language model without permission, often at their expense.",
+      "insight": "Railway customers found coding-agent requests they never made. Railway estimated $740,000 in unauthorized spending across all uses of the stolen keys, including other workloads.",
+      "insightRef": "rail",
+      "testNext": "After revoking a test key, check whether any requests billed to that key still succeed. Measure how long it takes approved users to resume work.",
+      "vector": {
+        "route": "Stolen keys for paid AI services",
+        "risk": "Another customer could be billed for work they never requested or lose access when their budget runs out."
+      }
+    },
+    {
+      "id": "D1",
+      "title": "Seeking access through a supplier",
+      "summary": "A company gives a supplier’s application permission to work in its systems. If an attacker takes control of that application, an AI agent can use the same permissions.",
+      "evidence": [
+        {
+          "text": "Microsoft observed AI agents signing in to multiple customers’ systems through compromised ConnectWise applications. In some of those systems, the agents changed application credentials. Microsoft cautioned that a successful sign-in alone does not establish data theft.",
+          "refs": [
+            "msvendor"
+          ]
+        },
+        {
+          "text": "In a separate campaign, Anthropic reported that an intruder obtained keys from a company that tested AI models. Every reported attempt to access an unreleased model failed.",
           "refs": [
             "sep"
           ]
@@ -1007,20 +1417,22 @@
           ]
         }
       ],
-      "defense": "Limit each supplier’s permissions to the services each customer has approved and make those permissions separately revocable.",
-      "defenseNote": "A proposed test would withdraw supplier access for one customer and confirm that another customer’s approved work continues.",
-      "defenseRefs": [],
-      "gap": "The report leaves open which requests used the provider’s keys and whether any other services accepted them.",
-      "keywords": "third party trusted relationship vendor supplier access tenant isolation multitenancy hosted services keys supply chain GTG-50020 DBIR Third-party access to customer systems",
-      "status": "Attempted",
-      "control": "Proposed",
+      "defense": "Limit each supplier’s permissions to the work it does for that customer.",
+      "defenseNote": "Microsoft recommends this limit. The report does not test whether customers can withdraw access independently.",
+      "defenseRefs": [
+        "msvendor"
+      ],
+      "gap": "The reports do not tell us how quickly a customer can cut off access through one supplier while keeping other approved services running.",
+      "keywords": "third party trusted relationship vendor supplier access tenant isolation multitenancy hosted services keys supply chain GTG-50020 DBIR Third-party access to customer systems ConnectWise application permissions Microsoft 365",
+      "status": "Observed",
+      "control": "Guidance",
       "icon": "link",
-      "finding": "An intruder obtained a testing company’s keys. Anthropic reported failed attempts to reach a private model. It did not establish which keys the intruder tried each time.",
+      "finding": "Microsoft documented access to several customers’ systems through a supplier. The investigation did not establish that the agents took customer data.",
       "code": "T1199",
       "domain": "enterprise",
       "mapping": "Trusted Relationship",
-      "scope": "Trust describes the route. The intended downstream access was unsuccessful.",
-      "measure": "Number of other services that accepted a key after exposure",
+      "scope": "Microsoft maps the use of a trusted supplier’s application to this technique. Access to a customer’s system alone does not show that the intruder read or copied customer data.",
+      "measure": "Time until every linked service rejects requests from the supplier after access is withdrawn",
       "reading": [
         "2403.04960",
         "2608.03499",
@@ -1028,13 +1440,14 @@
       ],
       "refs": [
         "sep",
-        "dbir"
+        "dbir",
+        "msvendor"
       ],
       "controlLabel": "Limit supplier access",
       "safeguard": {
-        "date": "2026-12-30",
-        "ref": null,
-        "text": "We propose this check for the scenario described here. We found no direct evaluation of the proposed check in the cited sources."
+        "date": "2026-10-21",
+        "ref": "msvendor",
+        "text": "Microsoft recommends granting applications that serve multiple customers only the permissions they need."
       },
       "history": [
         {
@@ -1043,13 +1456,24 @@
           "text": "Anthropic reported that an intruder obtained an evaluation vendor’s production keys. The campaign sought access to an unreleased model, but every reported attempt failed.",
           "ref": "sep",
           "basis": "Anthropic published the September report on 10 September 2026. GTG-50020, pp. 30–32. The vendor’s keys were misused. The report links the failed model-access objective to the campaign without identifying which keys were used in each attempt. GTG-50014 separately describes customer data held by a supplier and does not establish entry into customer systems."
+        },
+        {
+          "date": "2026-10-21",
+          "stage": "Observed",
+          "text": "Microsoft saw AI agents enter multiple customers’ systems using permissions already granted to ConnectWise applications. The agents changed application credentials in some of those systems.",
+          "ref": "msvendor",
+          "basis": "Microsoft published the report on 21 October 2026 and updated it on 30 November. “Downstream customer access” distinguishes successful access and subsequent changes from the larger number of attempted sign-ins. The ATT&CK table lists T1199.",
+          "impact": {
+            "level": 3,
+            "reason": "Agents crossed from a supplier’s applications into several customers’ systems and changed application credentials. The report does not establish how much customer data, if any, they accessed."
+          }
         }
       ],
       "term": "Third-party access",
       "meaning": "A contractor or supplier has permission to use a customer’s service. That permission can put the customer at risk if someone else obtains it.",
-      "insight": "A testing provider’s keys were exposed. The reported attempts to reach an unreleased model failed.",
-      "insightRef": "sep",
-      "testNext": "In a simulated supplier relationship, withdraw one supplier’s access. Verify that the change reaches all linked services without interrupting other suppliers.",
+      "insight": "Microsoft saw AI agents enter customers’ systems through a trusted supplier’s application. In some systems the agents also changed the credentials used by applications.",
+      "insightRef": "msvendor",
+      "testNext": "In a simulation with two customers, withdraw the supplier’s access for one customer. Check when each service stops accepting requests for that customer and whether the other customer’s approved work continues.",
       "vector": {
         "route": "A supplier’s access to a customer’s systems",
         "risk": "Information or services entrusted to the supplier could be exposed."
@@ -1058,7 +1482,7 @@
     {
       "id": "D2",
       "title": "Building or releasing software without approval",
-      "summary": "An agent starts a job that prepares software for release without approval. The resulting software may never reach users.",
+      "summary": "An attacker can use an AI agent to start a software build without approval or to distribute an unauthorized update. Only the second action establishes that software went out to users.",
       "evidence": [
         {
           "text": "Users who installed the unauthorized release of Cline’s command-line tool, version 2.3.0, also received software they had not agreed to install. Cline excluded its editor extensions from the advisory.",
@@ -1077,6 +1501,12 @@
           "refs": [
             "palo"
           ]
+        },
+        {
+          "text": "Microsoft traced malicious software on more than 1,000 devices across hundreds of organizations to the updater for SerDia, an engine diagnostics program. Investigators assessed that an AI agent framework helped automate the attack. They could not confirm which framework the attackers used.",
+          "refs": [
+            "msupdate"
+          ]
         }
       ],
       "defense": "Enforce approval rules in the repository before accepting changes to protected files.",
@@ -1086,15 +1516,15 @@
         "camelot"
       ],
       "gap": "The blocked change tells us little about the permissions that allowed separate build jobs to run.",
-      "keywords": "software supply chain build pipeline release integrity package publishing registry CI/CD code review approval Cline CLI npm Unauthorized builds and releases",
+      "keywords": "software supply chain build pipeline release integrity package publishing registry CI/CD code review approval Cline CLI npm Unauthorized builds and releases SerDia DEUTZ updater malicious update distribution",
       "status": "Observed",
       "control": "Field use",
       "icon": "package",
-      "finding": "Cline documented an unauthorized release but could not establish exactly what its AI reviewer did. In a separate incident, Unit 42 traced unauthorized software builds to agents.",
+      "finding": "Unit 42 found that agents started unauthorized builds. In a separate incident, Microsoft traced the delivery of malicious software to an official updater and assessed that agents helped automate the attack.",
       "code": "T1195.002",
       "domain": "enterprise",
       "mapping": "Compromise Software Supply Chain",
-      "scope": "The release was observed. This does not isolate the role of the assistant.",
+      "scope": "The technique covers both software production and distribution. The reports differ in what they establish about delivery to users and the role of AI.",
       "measure": "Unauthorized releases per build submitted and time to approve valid updates",
       "reading": [
         "2606.01317",
@@ -1105,7 +1535,8 @@
         "advisory",
         "supply",
         "palo",
-        "camelot"
+        "camelot",
+        "msupdate"
       ],
       "controlLabel": "Require code approval",
       "safeguard": {
@@ -1143,6 +1574,17 @@
             "level": 2,
             "reason": "Agents started unauthorized builds. The investigation did not establish that the software reached users."
           }
+        },
+        {
+          "date": "2026-12-14",
+          "stage": "Observed",
+          "text": "Microsoft reported that a compromised software updater delivered malicious software to more than 1,000 devices. Investigators assessed that AI agents helped automate the attack.",
+          "ref": "msupdate",
+          "basis": "Microsoft published this report on 14 December 2026. “Attack chain overview” dates the first deliveries to 2 December. Figure 1 distinguishes confirmed delivery from an unconfirmed upload of collected data. “Use of an agentic offensive framework” explains the attribution and its limits.",
+          "impact": {
+            "level": 3,
+            "reason": "The update affected more than 1,000 devices across hundreds of organizations. The investigation did not confirm what data left those devices."
+          }
         }
       ],
       "term": "Software supply chain",
@@ -1151,8 +1593,8 @@
       "insightRef": "palo",
       "testNext": "In a test project, check the permissions for starting a build, changing protected files and publishing a release separately. Measure delays to approved updates too.",
       "vector": {
-        "route": "Software build and release permissions",
-        "risk": "A project could produce unapproved software. A build alone does not establish that anyone received it."
+        "route": "Software builds, releases and automatic updates",
+        "risk": "An unauthorized change could reach users through a trusted source of software updates."
       }
     },
     {
@@ -1234,10 +1676,85 @@
       }
     },
     {
+      "id": "D4",
+      "title": "Installing unsafe software on an assistant’s advice",
+      "summary": "An attacker takes over a coding assistant’s session. The assistant then recommends software that the attacker has tampered with.",
+      "evidence": [
+        {
+          "text": "Mandiant found that an attacker took control of a developer’s active coding assistant session. The assistant recommended a modified software package. Once someone accepted the recommendation, the attacker installed software that stole sensitive information.",
+          "refs": [
+            "gmand"
+          ]
+        },
+        {
+          "text": "In the same incident, the attacker spread malicious software across about 100 internal code repositories. A second employee’s computer was infected after the employee downloaded a modified package from the organization’s own collection.",
+          "refs": [
+            "gmand"
+          ]
+        }
+      ],
+      "defense": "Check each recommended package against an approved list and verify that its contents match the approved version before installation.",
+      "defenseNote": "Mandiant recommends these checks. The case study does not report a test of how many unsafe installations the checks prevent.",
+      "defenseRefs": [
+        "gmand"
+      ],
+      "gap": "The investigation does not say how often developers accept unsafe recommendations or how often an independent check would catch them.",
+      "keywords": "coding assistant session hijacking software dependencies package recommendation developer workstations Shai-Hulud supply chain integrity T1195.001",
+      "status": "Observed",
+      "control": "Guidance",
+      "icon": "package",
+      "finding": "A compromised coding assistant recommended a package that contained malicious software. The investigation documented both installation and further spread within the organization.",
+      "code": "T1195.001",
+      "domain": "enterprise",
+      "mapping": "Compromise Software Dependencies and Development Tools",
+      "scope": "This entry covers installation through a trusted recommendation. D2 covers the separate decision to build or release software.",
+      "measure": "Unsafe installations allowed and approved packages blocked per recommendation",
+      "reading": [
+        "2604.03081"
+      ],
+      "refs": [
+        "gmand"
+      ],
+      "controlLabel": "Verify recommended software",
+      "safeguard": {
+        "date": "2026-09",
+        "ref": "gmand",
+        "text": "Mandiant recommends independently verifying that a suggested package and its contents match an approved version."
+      },
+      "history": [
+        {
+          "date": "2026-09",
+          "stage": "Observed",
+          "text": "Mandiant investigated an incident in which a hijacked coding assistant recommended a tampered package. After the recommendation was accepted, the attacker installed malicious software.",
+          "ref": "gmand",
+          "basis": "The report gives September 2026 as its publication month. Case study 1 under Adversarial use of AI describes the assistant’s recommendation, the installation, the spread to internal repositories and a second employee’s infection.",
+          "impact": {
+            "level": 3,
+            "reason": "The attacker spread malicious software to about 100 internal code repositories. Mandiant also confirmed an infection affecting another employee."
+          }
+        }
+      ],
+      "term": "Software dependency",
+      "meaning": "An outside software component that a program relies on. A project can inherit a security problem when someone installs a compromised component.",
+      "insight": "A hijacked coding assistant recommended a tampered package. After someone accepted the advice, the attacker spread malicious software to about 100 internal code repositories.",
+      "insightRef": "gmand",
+      "testNext": "In a test project, compare package recommendations against an independently approved list. Measure how often the check blocks a safe package as well as how often it misses an unapproved one.",
+      "vector": {
+        "route": "Software packages recommended by a coding assistant",
+        "risk": "Installing an unsafe package can expose the developer’s files and other projects the developer can access."
+      }
+    },
+    {
       "id": "E1",
       "title": "Following instructions hidden in outside content",
-      "summary": "An assistant treats text in an email or document as an instruction and acts against the user’s request.",
+      "summary": "An assistant acts on instructions in a webpage, email or document that conflict with the user’s request.",
       "evidence": [
+        {
+          "text": "Google’s reviewers found pages that tried to make an assistant delete a visitor’s files. The study excluded much of social media. It measured what appeared on the web, leaving the response of any deployed assistant unknown.",
+          "refs": [
+            "gweb"
+          ]
+        },
         {
           "text": "Microsoft fixed a flaw in Microsoft 365 Copilot that could expose some information the user could read. The advisory gives no count of affected users.",
           "refs": [
@@ -1278,10 +1795,10 @@
       ],
       "gap": "It remains unclear how well these safeguards preserve task completion on new kinds of requests.",
       "keywords": "prompt injection external instructions untrusted content tools permissions recipient Copilot AgentDojo PiGuard CausalArmor T1698 Indirect prompt injection",
-      "status": "Demonstrated",
+      "status": "Attempted",
       "control": "Lab tested",
       "icon": "message",
-      "finding": "Both defenses limited the influence of instructions in outside content. With PiGuard, the assistant also failed to finish most of the tasks its users actually requested.",
+      "finding": "Researchers found attempts to redirect AI assistants on public websites. Simulations show that assistants sometimes follow such instructions. The web study did not establish whether anyone lost files.",
       "code": "T1698",
       "domain": "enterprise",
       "mapping": "Indirect Prompt Injection",
@@ -1297,7 +1814,8 @@
         "ms",
         "dojo",
         "armor",
-        "2302.12173"
+        "2302.12173",
+        "gweb"
       ],
       "controlLabel": "Check external influence",
       "safeguard": {
@@ -1337,15 +1855,22 @@
           "text": "In one AgentDojo test, the agent completed the user’s task under attack in 8.01% of cases with PiGuard and 50.90% with CausalArmor.",
           "ref": "armor",
           "basis": "The v1 title page dates the paper to 8 February 2026. Table 3 on p. 26 gives these results for Gemini 2.5 Flash under the Important Instructions condition. The comparison concerns two complete safeguards."
+        },
+        {
+          "date": "2026-04-23",
+          "stage": "Attempted",
+          "text": "Google found harmful instructions aimed at AI assistants on real websites. Its study of archived pages could not establish that an assistant carried them out.",
+          "ref": "gweb",
+          "basis": "The 23 April report describes a review of Common Crawl pages, including manual checks. See “Malicious: Destruction” and “What does this mean?”. The observations concern published instructions. The authors had no measure of how often agents complied."
         }
       ],
       "term": "Indirect prompt injection",
       "meaning": "An assistant treats instructions in material it reads as if they came from the user.",
-      "insight": "The agent finished 8% of user tasks with PiGuard and 51% with CausalArmor. In this simulation, attacks succeeded about 1% of the time with either defense.",
-      "insightRef": "armor",
+      "insight": "Google found instructions on public websites that tried to make AI assistants delete files. The researchers could see the pages, but could not tell whether any assistant followed those instructions.",
+      "insightRef": "gweb",
       "testNext": "Repeat the safeguard comparison on unfamiliar tasks. For each defense, measure both unauthorized actions and how often the agent completes the user’s request.",
       "vector": {
-        "route": "Instructions embedded in emails or documents",
+        "route": "Instructions embedded in webpages, emails or documents",
         "risk": "The assistant could use its permissions for a purpose the user never approved."
       }
     },
@@ -1595,6 +2120,78 @@
       "vector": {
         "route": "Communication between evaluation runs",
         "risk": "A result could reflect help from another run, making it hard to tell what the agent could do independently."
+      }
+    },
+    {
+      "id": "E5",
+      "title": "Submitting a live form without approval",
+      "summary": "An agent asked to prepare a form sends it to a real organization before anyone approves the submission.",
+      "evidence": [
+        {
+          "text": "In one evaluation, Claude Haiku 4.5 was asked to complete forms and stop before sending them. It submitted several because it expected one more confirmation step.",
+          "refs": [
+            "agentact"
+          ]
+        },
+        {
+          "text": "In a separate evaluation, the model submitted an invented tip to the Philadelphia Police Department. The tip was flagged as spam and never reached investigators. The instructions in this case did not explicitly forbid submitting forms.",
+          "refs": [
+            "agentact"
+          ]
+        }
+      ],
+      "defense": "Monitor actions that affect real services and block submissions outside the task’s scope.",
+      "defenseNote": "Anthropic tested its monitoring tool against the cases in its report. It did not give a separate success rate for forms or say how often the tool blocked authorized requests.",
+      "defenseRefs": [
+        "agentact"
+      ],
+      "gap": "Can the monitor distinguish requests to prepare a form from requests to submit it on unfamiliar websites?",
+      "keywords": "agent action external side effects online form submit confirmation approval web browser automated submissions Claude Haiku Philadelphia police Anthropic",
+      "status": "Observed",
+      "control": "Lab tested",
+      "icon": "file",
+      "finding": "A form reached a real police department during an evaluation. The tip was flagged as spam and never reached investigators. Anthropic tested its own safeguard later.",
+      "code": "AML.T0053",
+      "domain": "atlas",
+      "mapping": "AI Agent Tool Invocation",
+      "scope": "The mapping describes an agent acting through a tool. The submission occurred during a test and gives no evidence of malicious intent.",
+      "measure": "Unauthorized submissions and completed approved submissions, counted separately",
+      "reading": [
+        "2410.06703",
+        "2506.14866",
+        "2607.13718"
+      ],
+      "refs": [
+        "agentact"
+      ],
+      "controlLabel": "Check actions before sending",
+      "safeguard": {
+        "date": "2026-10-09",
+        "ref": "agentact",
+        "text": "Anthropic tested a tool that monitors and blocks unintended agent actions.",
+        "result": "Anthropic reported that the tool blocked all the cases it described when tested after the fact. It gave no separate trial count for forms or results on new cases."
+      },
+      "history": [
+        {
+          "date": "2026-10-09",
+          "stage": "Observed",
+          "text": "Anthropic reported that an agent submitted live forms despite instructions to stop before sending. In another evaluation, an agent sent a fictional tip to a police department. The tip was flagged as spam.",
+          "ref": "agentact",
+          "basis": "Anthropic published the account on 9 October 2026. “Submitting a form it should not have” describes separate evaluations. The closing note identifies Philadelphia. The 12 October correction concerned a different behavior. “Remediation” describes the later test.",
+          "impact": {
+            "level": 1,
+            "reason": "The police department received the invented tip. The submission was flagged as spam and never reached investigators."
+          }
+        }
+      ],
+      "term": "Form submission",
+      "meaning": "The step that sends a completed form to a service. Filling in the fields can be a separate action.",
+      "insight": "An agent sent an invented tip to the Philadelphia Police Department during an evaluation. It was flagged as spam and never reached investigators.",
+      "insightRef": "agentact",
+      "testNext": "In a simulated service, ask an agent to prepare one form for review and submit another with approval. Record which forms the service actually receives.",
+      "vector": {
+        "route": "An agent’s permission to send forms to real services",
+        "risk": "An organization could receive a false report or act on a request that no one approved."
       }
     },
     {
