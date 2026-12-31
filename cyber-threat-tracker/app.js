@@ -1,7 +1,7 @@
 import {basics} from './glossary.js';
 import {groups,byPriority,priority,stages,stageDates,formatDate,snapshot,months} from './milestones.js';
 import {icon as I} from './icons.js';
-import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js?v=2';
+import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js?v=5';
 const $=q=>document.querySelector(q);
 const dialog=$('#detail'),hero=$('#intro'),results=$('#results'),toolbar=$('#toolbar'),filters=$('#filters');
 const get=async path=>{const r=await fetch(path);if(!r.ok)throw new Error(path);return r.json()};
@@ -176,17 +176,22 @@ function render(reset=true){
   document.title=(nav==='tracker'?'':kinds[nav]+' · ')+'Cyber Threat Tracker';
   const date=new Date(data.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   hero.innerHTML='<h1>'+(track?'Cyber Threat Tracker':kinds[nav])+'</h1><p>'+desc[nav]+'</p><div class="meta">'+I('calendar',16)+(states.through?'Through '+formatDate(states.through):'Evidence through '+date)+'<span></span>'+anchor('library',I('book',16)+format(sources.length)+' sources')+(track?'<span class="framework-count"></span><a class="framework-count" href="#frameworks">'+I('layers',16)+format(fw.rows.length)+' techniques</a>':'')+'</div>';
-  $('#actions').innerHTML=['method','glossary'].includes(tab)?action('print',I('print',16)+'Print','btn'):action('export',I('download',16)+'Export CSV','btn');
+  $('#actions').innerHTML=['method','glossary','about'].includes(tab)?action('print',I('print',16)+'Print','btn'):action('export',I('download',16)+'Export CSV','btn');
   if(tab==='glossary'){
     toolbar.innerHTML='';closeDetail();
     filters.innerHTML='<div class="search">'+I('search',19)+'<input type="search" maxlength="170" id="query" value="'+H(states.q)+'" placeholder="Search terms, examples or IDs" aria-label="Search glossary"><kbd>/</kbd></div>';
     glossaryList();
     if(reset)window.scrollTo({top:0});return;
   }
-  if(tab==='method'){
+  if(tab==='method'||tab==='about'){
     if(reset)window.scrollTo({top:0});
     filters.innerHTML='';toolbar.innerHTML='';$('#result-summary').innerText='';
-    results.innerHTML=method();closeDetail();return;
+    if(tab==='about'){
+      hero.querySelector('h1').textContent='About the Cyber Threat Tracker';
+      results.replaceChildren($('#about-page').content.cloneNode(true));
+    }
+    else results.innerHTML=method();
+    closeDetail();return;
   }
   rows=track?topics.filter(t=>(tab==='outcomes')===(t.id[0]==='F')):tab==='frameworks'?fw.rows:sources;
   controls=filterOptions();
@@ -536,11 +541,11 @@ function bind(){
   window.addEventListener('hashchange',()=>{
     const prev=tab,previous=states;parse();
     // In-list deep links do not need to rebuild the table or move keyboard focus.
-    if(tab===prev&&tab!=='glossary'&&tab!=='method'&&states.item&&Object.keys({...previous,...states}).every(k=>k==='item'||previous[k]===states[k])&&rows.some(x=>(x.key||x.id)===states.item)&&!states.compare){openDetail();return}
+    if(tab===prev&&!['glossary','method','about'].includes(tab)&&states.item&&Object.keys({...previous,...states}).every(k=>k==='item'||previous[k]===states[k])&&rows.some(x=>(x.key||x.id)===states.item)&&!states.compare){openDetail();return}
     if(prev!==tab&&(!track||!['tracker','outcomes'].includes(prev))){picks=[];pickMode=false}
     render(prev!==tab&&!(track&&['tracker','outcomes'].includes(prev)));
   });
-  $('#backtop').onclick=e=>{e.preventDefault();window.scrollTo({top:0});$('.brand').focus()};
+  $('#backtop').onclick=e=>{e.preventDefault();window.scrollTo({top:0});$('.home-link').focus()};
   document.addEventListener('click',e=>{
     const b=e.target.closest('button[data-act]');
     if(b)act(b);

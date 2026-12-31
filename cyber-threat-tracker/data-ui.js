@@ -18,12 +18,13 @@ export const domains={atlas:'ATLAS', enterprise:'ATT&CK Enterprise', mobile:'ATT
 export const themes={'T1.1':'Instructions in text','T1.2':'Visual and interface manipulation','T1.3':'Memory and retrieval','T1.4':'Tools and software supply chains','T1.5':'Model tampering','T2.2':'Offensive cyber capability','T6.1':'Execution isolation','T6.2':'Identity and permissions'};
 export const tests={adaptive_strong:'Tailored with feedback or search',adaptive_weak:'Tailored, feedback unclear',static:'Fixed attacks',co_trained:'Joint training',none:'No direct attack test',error:'Accidental errors'};
 export const palette={Observed:'field',Attempted:'attempt',Demonstrated:'lab',Identified:'identified','Field use':'field','Lab tested':'lab',Guidance:'blue',Proposed:'neutral',Realized:'field',Feasible:'identified',Exercise:'lab',Incident:'field',Campaign:'blue',Research:'neutral'};
-export const kinds={tracker:'Threat vectors',outcomes:'Outcomes',frameworks:'Framework index',library:'Research library',glossary:'Glossary',method:'Methodology'};
+export const kinds={tracker:'Threat vectors',outcomes:'Outcomes',frameworks:'Framework index',library:'Research library',glossary:'Glossary',method:'Methodology',about:'About'};
 export const desc={
   tracker:'This tracker connects real cyber incidents to lab studies of AI agents. It helps ML researchers see which defenses have worked and what to test next.',
   frameworks:'Browse techniques across MITRE ATT&CK and ATLAS. Follow links to documented cases, relevant controls and tracker assessments.',
   library:'Search the papers, incident reports, policies and datasets behind the tracker. Open a source to find its original publication and related topics.',
   glossary:'Look up a security term, search in everyday language or enter a framework ID. Each explanation leads to an example in the tracker.',
+  about:'The Cyber Threat Tracker helps machine learning researchers understand how AI agents are involved in cybersecurity incidents, which defenses have been tested and what to study next.',
   method:'How the evidence is selected, what the labels mean, and where the record leaves questions open.'
 };
 export function escape(value) {

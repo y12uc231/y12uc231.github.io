@@ -16,8 +16,8 @@
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/portfolio.css">
-<link rel="stylesheet" href="tracker.css?v=4">
-<script type="module" src="app.js?v=4"></script>
+<link rel="stylesheet" href="tracker.css?v=5">
+<script type="module" src="app.js?v=5"></script>
 </head>
 <body>
 <a class="skip" href="#explorer">Skip to results</a>
@@ -29,6 +29,7 @@
 <a href="#library" data-page="library">Research<span> library</span></a>
 <a href="#glossary" data-page="glossary">Glossary</a>
 <a href="#method" data-page="method">Methods</a>
+<a href="#about" data-page="about">About</a>
 </nav>
 <div id="actions"></div>
 </div></header>
@@ -51,6 +52,19 @@
 <div><span>Author · <a href="/">Satyapriya Krishna</a></span></div>
 <div><a href="#method">Evidence criteria</a><a href="assets/NOTICES.txt" target="_blank" rel="noopener">Data credits</a><a href="#top" id="backtop">Top</a></div>
 </div></footer>
+<template id="about-page">
+<article class="about">
+<h2>Why we built it</h2>
+<p>Security teams publish accounts of what happened during an incident. Machine learning researchers often study similar behavior in a controlled experiment. The challenge is figuring out whether a defense that worked in the lab would have prevented the incident. The tracker brings the reports and experiments together so readers can compare what happened with what researchers actually tested.</p>
+<p>Consider an AI assistant that retrieves an invoice. An accountant may have permission to read several customers’ invoices, while each customer should see only their own. A safeguard that blocks every request would protect the records but leave the accountant unable to work. The entry on <a href="#tracker?item=B2">access to private records</a> shows how to test both sides of that problem.</p>
+<h2>How to read the tracker</h2>
+<p>A threat vector is a route someone can use to cause harm, such as email. Each row follows a specific behavior, such as writing a phishing message. Open it to see the earliest report in our sources, any laboratory demonstrations and any attempts or observations in real systems. The stage tells you what was documented. It doesn’t tell you how common the behavior is or how much AI helped.</p>
+<p>The first rows highlight behaviors seen in real systems for which we found no direct test of the suggested defense. Select a month to explore earlier reports, or follow an entry’s links to the evidence behind it. The <a href="#glossary">glossary</a> explains security terms in plain language, and the <a href="#method">methods page</a> describes how we assess the evidence.</p>
+<h2>Contributing to the project</h2>
+<p>I’m writing a research paper about the tracker and welcome collaborators. If you know of a missing incident, a relevant study or a better way to test a safeguard, <a href="mailto:spkrishnaofficial@gmail.com?subject=Cyber%20Threat%20Tracker">get in touch</a>. An entry ID and a link to the original source are especially helpful.</p>
+<a class="return-link" href="#tracker">Explore the tracker →</a>
+</article>
+</template>
 <dialog id="detail" aria-labelledby="dialog-title"></dialog>
 <div id="toast" class="notice" role="status"></div>
 </body>

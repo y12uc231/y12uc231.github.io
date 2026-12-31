@@ -149,7 +149,7 @@ tr>th:first-child{width:12%;position:sticky;left:0;z-index:1}
 .method h3{font:550 19px/1.5 var(--display);letter-spacing:-.45px}
 .method .section:first-child{border-top:none;padding-top:0}
 .method .section{margin-top:34px;padding-top:34px}
-body[data-page=method] :is(#toolbar,#filters){display:none}
+body:is([data-page=method],[data-page=about]) :is(#toolbar,#filters){display:none}
 dl>div{display:grid;grid-template-columns:152px 1fr;gap:12px;margin:17px 0;color:var(--ink)}
 dd{margin:0;font-size:15px}
 .stat{display:grid;align-items:center;grid-template-columns:2fr 2fr 32px;gap:12px;padding:5px 0;font-size:14px}
@@ -635,3 +635,16 @@ body[data-page=tracker] .hero-in{align-items:flex-start}
  .hero-in #overview{margin-top:13px}
 }
 @media print{.featured{display:none}}
+
+body[data-page=about] :is(.hero-in,#explorer,.foot){max-width:760px}
+body[data-page=about] #intro{max-width:none}
+.about{margin:26px 0 46px;font-size:16px;line-height:1.72}
+.about h2{margin:24px 0 8px;font:550 19px/1.45 var(--display);letter-spacing:-.4px}
+.about p{margin:0 0 14px;text-wrap:pretty}
+.about a{border-bottom:1px solid #b8cebf}
+.about a:hover{border-color:currentColor;text-decoration:none}
+.about .return-link{display:inline-block;font-size:14px;margin-top:3px}
+@media(max-width:760px){
+ .about{font-size:15px;margin:20px 0 28px}
+ .about h2{font-size:17px;margin-top:21px}
+}
