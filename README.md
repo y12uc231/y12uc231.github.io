@@ -40,9 +40,11 @@ The private design preview uses the same source and static output, with its conf
 
 ## Cyber Threat Tracker
 
-The [tracker](https://satyapriyakrishna.com/cyber-threat-tracker/) is linked from Working papers. It uses the portfolio stylesheet, font families and one of the site's landscape functions. Run the local server from the site root so these shared files resolve.
+The [tracker](https://satyapriyakrishna.com/cyber-threat-tracker/) is linked from Working papers. It uses the portfolio stylesheet and font families. The graph and the month selector are computed from the dated evidence. Run the local server from the site root so these shared files resolve.
 
 - Edit [tracker.json](cyber-threat-tracker/tracker.json) for threat vectors and outcomes. Preserve existing IDs for shared links. Give each factual observation a source. Check the narrow claim in the cited section before changing either the activity label or the safeguard label. Keep proposals distinct from measured effects.
+- Keep each history in publication order. Record the source key, date and basis, and link the specific version when needed. The earliest dated observation also establishes the identification date in this collection. Leave other unsupported stages blank. The safeguard date is independent. Only add a safeguard result if the cited source directly measures or documents it.
+- Check the [priority rules](cyber-threat-tracker/milestones.js), the glossary definitions and the key takeaway in each entry before updating the edition. The historical view excludes reports later than the month selected.
 - Edit [sources.json](cyber-threat-tracker/sources.json) for source metadata, locations and publication links. The lists in each entry distinguish cited evidence from further reading. Keep the evidence date, method text, data counts and tests in sync.
 - [build_frameworks.py](scripts/build_frameworks.py) uses Python 3 and PyYAML. Its SNAPSHOTS table lists public URLs, local file names and SHA-256 digests. Place those four files outside the site, then run the command below. Review changed identifiers, mappings, counts and [license notices](cyber-threat-tracker/assets/NOTICES.txt) before publishing a new edition.
 - The tracker runs entirely in the browser. An update requires a new commit. The public data files contain references and original summaries. The full publications remain with their publishers.

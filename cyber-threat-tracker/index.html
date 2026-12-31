@@ -16,9 +16,8 @@
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/portfolio.css">
-<link rel="stylesheet" href="tracker.css">
-<script type="module" src="terrain.js"></script>
-<script type="module" src="app.js"></script>
+<link rel="stylesheet" href="tracker.css?v=2">
+<script type="module" src="app.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#explorer">Skip to results</a>
@@ -26,19 +25,20 @@
 <a href="/" class="wordmark brand" aria-label="Satyapriya Krishna homepage">Satyapriya Krishna<span>.</span></a>
 <nav aria-label="Main">
 <a href="#tracker" data-page="tracker">Tracker</a>
-<a href="#frameworks" data-page="frameworks">Framework index</a>
-<a href="#library" data-page="library">Research library</a>
-<a href="#method" data-page="method">Methodology</a>
+<a href="#frameworks" data-page="frameworks">Frameworks</a>
+<a href="#library" data-page="library">Research<span> library</span></a>
+<a href="#glossary" data-page="glossary">Glossary</a>
+<a href="#method" data-page="method">Methods</a>
 </nav>
 <div id="actions"></div>
 </div></header>
 <main>
 <section id="hero"><div class="narrow hero-in">
-<canvas id="terrain" aria-hidden="true" width="720" height="260"></canvas>
 <div id="intro">
 <h1>Cyber Threat Tracker</h1>
-<p>Explore how AI agents are used in cyber operations, what investigators have observed, and which safeguards have been tested.</p>
+<p>This tracker connects real cyber incidents to lab studies of AI agents. It helps ML researchers see which defenses have worked and what to test next.</p>
 </div>
+<aside id="overview" aria-label="Evidence by stage" hidden></aside>
 </div></section>
 <div class="narrow" id="explorer" tabindex="-1">
 <div id="toolbar"></div>

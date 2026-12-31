@@ -1,11 +1,13 @@
+import {basics} from './glossary.js';
+import {groups,byPriority,priority,stages,stageDates,formatDate,snapshot,months} from './milestones.js';
 import {icon as I} from './icons.js';
-import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js';
+import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js?v=2';
 const $=q=>document.querySelector(q);
 const dialog=$('#detail'),hero=$('#intro'),results=$('#results'),toolbar=$('#toolbar'),filters=$('#filters');
 const get=async path=>{const r=await fetch(path);if(!r.ok)throw new Error(path);return r.json()};
 const dict=list=>Object.fromEntries([...new Set(list)].map(x=>[x,x]));
 const match=(a,b)=>!b || a===b;
-const badge=(text,control=false)=>'<span title="'+H((control?defenses:statuses)[text]||'MITRE ATLAS maturity')+'" class="badge '+(palette[text]||'neutral')+'">'+(control?I(text==='Proposed'?'shield':'shield-check',15):'<i></i>')+H(text)+'</span>';
+const badge=(text,control=false)=>'<span title="'+H((control?defenses:statuses)[text]||(control?'No dated safeguard in this collection':'MITRE ATLAS maturity'))+'" class="badge '+(palette[text]||'neutral')+'">'+(control?I(text==='Field use'||text==='Lab tested'?'shield-check':'shield',15):'<i></i>')+H(text)+'</span>';
 const svgBox=t=>'<span class="symbol f'+t.id[0]+'">'+I(t.icon,21)+'</span>';
 const outside=(href,html,cls='')=>'<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+H(href)+'">'+html+I('arrow-up-right',16)+'</a>';
 const action=(doThis,txt,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-act="'+doThis+'" '+attrs+'>'+txt+'</button>';
@@ -14,11 +16,103 @@ const link=(page,id)=>'#'+page+'?item='+encodeURIComponent(id);
 const numbers=x=>'<span class="count">'+format(x)+'</span>';
 const anchor=(page,text)=>'<a href="#'+page+'">'+text+'</a>';
 const keys=Object.keys;
-let data,fw,library,sources,topics,states={},tab,nav,track,rows=[],matches=[],controls=[],pageSize=30;
+let calendar=[],data,fw,library,sources,topics,states={},tab,nav,track,rows=[],matches=[],controls=[],pageSize=30;
 let picks=[],pickMode=false,toastTimer,opening=null;
 const searchTexts=new WeakMap();
 const docSrc=s=>[s.title,s.author,s.publication,s.arxiv,s.year,s.type].join(' ');
 const readme=location.origin+location.pathname;
+const dateQuery=()=>track&&states.through?'&through='+states.through:'';
+const overview=$('#overview');
+const glossary=()=>[
+  ...basics.map(([name,meaning,entries])=>({name,meaning,entries:entries.split(' ').map(k=>keyset(data.topics,k))})),
+  ...data.topics.map(t=>({name:t.term,meaning:t.meaning,entries:[t],technique:t.code+' · '+t.mapping})),
+  ...Object.entries({...statuses,...defenses}).map(([name,meaning])=>({name,meaning,entries:data.topics.filter(t=>t.status===name||t.control===name).slice(0,2)}))
+].sort((a,b)=>a.name.localeCompare(b.name));
+function glossaryList(){
+  const terms=norm(states.q).split(' ');
+  const entries=glossary().filter(g=>{
+    const text=norm([g.name,g.meaning,g.technique,...g.entries.map(t=>t.id+' '+t.title+' '+t.summary)].join(' '));
+    return terms.every(k=>text.includes(k));
+  });
+  $('#result-summary').textContent=entries.length+' terms';
+  results.innerHTML='<div class="termcount">'+entries.length+' terms'+(states.q?action('reset','Clear search','plain'):'')+'</div>'+
+    '<dl class="definitions">'+entries.map(g=>'<div><dt>'+H(g.name)+(g.technique?'<small>'+H(g.technique)+'</small>':'')+'</dt><dd>'+H(g.meaning)+
+      '<div>'+g.entries.map(shortLink).join('')+'</div></dd></div>').join('')+'</dl>'+
+    (!entries.length?'<p>No matching term. Try a shorter phrase or an entry ID.</p>':'');
+}
+function quickLinks(){
+  const buttons=groups.flatMap(([key],i)=>{
+    if(i!==0&&i!==3)return [];
+    const count=rows.filter(t=>priority(t)===i).length;
+    if(!count)return [];
+    const label=i===0?(tab==='tracker'?'observed threat':'observed outcome')+(count===1?'':'s')+' without a tested safeguard':'safeguard'+(count===1?'':'s')+' with documented results';
+    return [action('jump','<b>'+count+'</b> '+label+I('arrow-down',14),'jump','data-id="'+key+'"')];
+  });
+  const featured=tab==='tracker'&&keyset(rows,'E1')?.safeguard?.result;
+  const standout=featured?'<a class="featured" href="'+link(tab,'E1')+dateQuery()+'">In one simulation, the agent finished <strong>8%</strong> of user tasks with PiGuard and <strong>51%</strong> with CausalArmor. Attacks succeeded about 1% of the time with either safeguard. <span>See the comparison '+I('arrow-right',14)+'</span></a>':'';
+  return standout+'<div class="jumps">'+buttons.join('')+'</div>';
+}
+function glossaryNote(t){
+  return '<details class="termnote"><summary>'+H(t.term)+' · plain meaning</summary><p>'+H(t.meaning)+'</p><a href="#glossary?q='+t.id+'">Related terms in the glossary →</a></details>';
+}
+function resultNote(t){
+  const g=t.safeguard;
+  if(!g?.result)return '';
+  const s=library[g.ref];
+  return block('What worked','<p>'+H(g.result)+'</p>'+outside(g.resultURL||g.url||s.url,H(s.author)+' · '+formatDate(g.resultDate||g.date),'citation'));
+}
+
+const statusGuide={
+  Identified:'A risk has been described.',
+  Demonstrated:'Researchers reproduced the behavior in a controlled test.',
+  Attempted:'A real attempt failed or its result is uncertain.',
+  Observed:'An investigation documented the action in a real system.'
+};
+function stageChart(){
+  const label=tab==='tracker'?'Threats':'Outcomes';
+  const dropdown='<label class="cutoff"><span>'+I('calendar',15)+formatDate(states.through||data.date,true)+I('chevron-down',14)+'</span>'+
+     '<select id="through" aria-label="Show evidence published through">'+calendar.map((m,i)=>'<option value="'+(i?m:'')+'" '+(m===states.through?'selected':'')+'>'+formatDate(m)+(i?'':' · Latest')+'</option>').join('')+'</select></label>';
+  return '<div class="charthead"><h2>'+label+' by stage</h2>'+dropdown+'</div>'+
+    stages.map(k=>{
+      const n=rows.filter(t=>t.status===k).length;
+      return action('stage','<span>'+k+'</span><span class="bartrack"><i style="width:'+(100*n/(rows.length||1))+'%"></i></span><b>'+n+'</b>',
+        'barrow '+palette[k],'data-stage="'+k+'" aria-pressed="'+(k===states.status)+'" title="'+statusGuide[k]+' Select to filter."');
+    }).join('')+
+    '<p>Filter by stage or change the month to trace earlier reports.</p>';
+}
+function stageStrip(t){
+  const dates=stageDates(t);
+  return '<span class="steps">'+stages.map(k=>{
+    const d=dates[k],current=k===t.status;
+    const info=k===stages[0]?'Earliest dated record here.':statusGuide[k];
+    return '<span class="step '+palette[k]+(current?' current':'')+(d?' recorded':'')+'" title="'+H(info+' '+(d?formatDate(d):'No dated record here.'))+'">'+
+      '<span class="mark" aria-hidden="true"></span><span class="stepname">'+k+'</span>'+
+      (d?'<time datetime="'+d+'">'+formatDate(d)+'</time>':'<span class="missing" aria-hidden="true">—</span><span class="sr">No dated record</span>')+
+      (current?'<span class="sr">Current stage</span>':'')+'</span>';
+  }).join('')+'</span>';
+}
+function historyView(t,compact=false){
+  const entries=t.history.map(e=>({...e}));
+  if(t.safeguard)entries.push({...t.safeguard,stage:t.control,defensive:true});
+  entries.sort((a,b)=>a.date.localeCompare(b.date));
+  return '<ol class="timeline'+(compact?' compact':'')+'">'+entries.map(e=>{
+    const source=library[e.ref];
+    const label=source?source.label||source.author:'Tracker proposal';
+    const attribution=e.assessment?'Tracker assessment · Background from '+label:label;
+    const byline=source?outside(e.url||source.url,H(attribution),'citation'):H(attribution);
+    return '<li class="'+(e.defensive?'guard-event':palette[e.stage])+'">'+
+      '<div><time datetime="'+e.date+'">'+formatDate(e.date)+'</time><b>'+(e.defensive?'Safeguard · ':'')+H(e.stage)+'</b></div>'+
+      '<p>'+H(e.text)+'</p>'+byline+
+      (!compact&&e.basis?'<details><summary>Source details</summary><p>'+H(e.basis)+'</p></details>':'')+
+      '</li>';
+  }).join('')+'</ol>';
+}
+function chronology(t){
+  return block('Evidence history',
+    '<p class="fine">Dates refer to the reports in this collection. The first report may already describe a test or a real event.</p>'+
+    historyView(t));
+}
+
 function note(msg){const n=$('#toast');n.innerText=msg;n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),2800)}
 function keyset(arr,id){return arr.find(x=>x.id===id)}
 function parse(){
@@ -27,6 +121,7 @@ function parse(){
   states=Object.fromEntries(new URLSearchParams(query));
   if(states.q)states.q=states.q.slice(0,170);
   if(!track)delete states.compare;
+  if(!track||!calendar.slice(1).includes(states.through))delete states.through;
   if(tab!=='library')delete states.topic;
   if(!/^[1-9][0-9]{0,2}$/.test(states.p))delete states.p;
 }
@@ -39,7 +134,7 @@ function route(changes={},mode='push',draw=true){
 function filterOptions(){
   if(track)return [
     ...(tab==='tracker'?[['group','Category',Object.fromEntries(Object.entries(families).slice(0,5))]]:[]),
-    ['status','Evidence',dict(keys(statuses))],['control','Safeguard',dict(keys(defenses))]
+    ['status','Stage',dict(stages)],['control','Safeguard',dict([...keys(defenses),...(states.through?['No record']:[])])]
   ];
   if(tab==='frameworks'){
     const tactics=new Set(rows.filter(r=>match(r.domain,states.domain)).flatMap(r=>r.tactics));
@@ -52,13 +147,23 @@ function filterOptions(){
 const visibleTab=t=>t===tab?'aria-current="page"':'';
 function render(reset=true){
   document.body.dataset.page=nav;
+  overview.hidden=!track;
+  if(!track)overview.innerHTML='';
+  topics=snapshot(data,states.through);
+  if(states.through)picks=picks.filter(id=>keyset(topics,id));
   $('#domains')?.remove();
   document.body.dataset.outcomes=String(tab==='outcomes');
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.page===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   document.title=(nav==='tracker'?'':kinds[nav]+' · ')+'Cyber Threat Tracker · Satyapriya Krishna';
   const date=new Date(data.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-  hero.innerHTML='<h1>'+(track?'Cyber Threat Tracker':kinds[nav])+'</h1><p>'+desc[nav]+'</p><div class="meta">'+I('calendar',16)+'Evidence through '+date+'<span></span>'+anchor('library',I('book',16)+format(sources.length)+' sources')+(track?'<span class="framework-count"></span><a class="framework-count" href="#frameworks">'+I('layers',16)+format(fw.rows.length)+' techniques</a>':'')+'</div>';
-  $('#actions').innerHTML=tab==='method'?action('print',I('print',16)+'Print','btn'):action('export',I('download',16)+'Export CSV','btn');
+  hero.innerHTML='<h1>'+(track?'Cyber Threat Tracker':kinds[nav])+'</h1><p>'+desc[nav]+'</p><div class="meta">'+I('calendar',16)+(states.through?'Through '+formatDate(states.through):'Evidence through '+date)+'<span></span>'+anchor('library',I('book',16)+format(sources.length)+' sources')+(track?'<span class="framework-count"></span><a class="framework-count" href="#frameworks">'+I('layers',16)+format(fw.rows.length)+' techniques</a>':'')+'</div>';
+  $('#actions').innerHTML=['method','glossary'].includes(tab)?action('print',I('print',16)+'Print','btn'):action('export',I('download',16)+'Export CSV','btn');
+  if(tab==='glossary'){
+    toolbar.innerHTML='';closeDetail();
+    filters.innerHTML='<div class="search">'+I('search',19)+'<input type="search" maxlength="170" id="query" value="'+H(states.q)+'" placeholder="Search terms, examples or IDs" aria-label="Search glossary"><kbd>/</kbd></div>';
+    glossaryList();
+    if(reset)window.scrollTo({top:0});return;
+  }
   if(tab==='method'){
     if(reset)window.scrollTo({top:0});
     filters.innerHTML='';toolbar.innerHTML='';$('#result-summary').innerText='';
@@ -68,10 +173,14 @@ function render(reset=true){
   controls=filterOptions();
   for(const [key,,opts] of controls)if(!Object.hasOwn(opts,states[key]))delete states[key];
   if(tab==='library'&&!keyset(topics,states.topic))delete states.topic;
+  if(track){
+    overview.innerHTML=stageChart();
+    hero.querySelector('p').insertAdjacentHTML('afterend',quickLinks());
+  }
   topbar();
   const placeholder=window.innerWidth<390?(track?'Search threats or IDs':tab==='library'?'Search sources or authors':'Search techniques or IDs'):track?'Search by name, keyword, or technique ID':tab==='library'?'Search titles, authors, or arXiv IDs':'Search techniques, IDs, controls, or cases';
   filters.innerHTML='<div class="search">'+I('search',19)+'<input type="search" maxlength="170" id="query" value="'+H(states.q)+'" placeholder="'+placeholder+'" aria-label="'+placeholder+'"><kbd>/</kbd></div>'+
-    controls.map(([key,label,options])=>'<label class="select '+(states[key]?'applied':'')+'"><span>'+H(options[states[key]]||label)+'</span>'+I('chevron-down',16)+'<select aria-label="'+label+'" data-filter="'+key+'"><option value="">All '+({group:'categories',status:'evidence',domain:'frameworks',control:'safeguards',coverage:'evidence',tactic:'tactics',type:'source types',year:'years',theme:'topics',test:'tests'}[key])+'</option>'+
+    controls.map(([key,label,options])=>'<label class="select '+(states[key]?'applied':'')+'"><span>'+H(options[states[key]]||label)+'</span>'+I('chevron-down',16)+'<select aria-label="'+label+'" data-filter="'+key+'"><option value="">All '+({group:'categories',status:'stages',domain:'frameworks',control:'safeguards',coverage:'evidence',tactic:'tactics',type:'source types',year:'years',theme:'topics',test:'tests'}[key])+'</option>'+
       Object.entries(options).sort((a,b)=>key==='year'?parseInt(b[0])-parseInt(a[0]):0).map(([k,v])=>'<option value="'+H(k)+'" '+(states[key]===k?'selected':'')+'>'+H(v)+'</option>').join('')+'</select></label>').join('');
   if(tab==='frameworks'){
     const items=['enterprise','mobile','ics','atlas'];
@@ -80,9 +189,14 @@ function render(reset=true){
   list();
   openDetail();
   if(reset&&!dialog.open)window.scrollTo({top:0});
+  if(track&&!dialog.open&&states.section&&groups.some(([id])=>id===states.section)){
+    const target=document.getElementById('section-'+states.section);
+    if(target){target.scrollIntoView({block:'start'});target.focus({preventScroll:true})}
+    delete states.section;
+  }
 }
 function topbar(){
-  const tablink=(name,n)=>'<a href="#'+name+'" '+visibleTab(name)+'>'+kinds[name]+numbers(n)+'</a>';
+  const tablink=(name,n)=>'<a href="#'+name+(states.through?'?through='+states.through:'')+'" '+visibleTab(name)+'>'+kinds[name]+numbers(n)+'</a>';
   const left=track?tablink('tracker',topics.filter(x=>x.id[0]!=='F').length)+tablink('outcomes',topics.filter(x=>x.id[0]==='F').length):
     '<h2>'+(tab==='library'?'Sources':'Techniques')+numbers(rows.length)+'</h2>';
   const view=states.layout==='cards';
@@ -94,7 +208,7 @@ function topbar(){
 function searchable(r){
   if(!searchTexts.has(r)){
     let words;
-    if(track)words=[r.id,r.title,r.keywords,r.finding,r.code,r.mapping,r.summary,r.defense,r.status,r.control,families[r.id[0]],domains[r.domain],...r.evidence.map(e=>e.text),...r.refs.map(k=>docSrc(library[k])),...r.reading.map(k=>docSrc(library[k]))];
+    if(track)words=[r.id,r.title,r.keywords,r.finding,r.code,r.mapping,r.term,r.meaning,r.insight,...basics.filter(a=>a[2].split(' ').includes(r.id)).map(a=>a[0]),r.summary,r.controlLabel,...r.history.map(e=>e.text+' '+e.date),r.defense,r.status,r.control,families[r.id[0]],domains[r.domain],...r.evidence.map(e=>e.text),...r.refs.map(k=>docSrc(library[k])),...r.reading.map(k=>docSrc(library[k]))];
     else if(tab==='frameworks')words=[r.name,r.id,domains[r.domain],r.maturity,...r.controls.map(k=>k+' '+fw.controls[k].name),...r.tactics.map(k=>k+' '+fw.tactics[k].name),...r.cases.map(k=>k+' '+fw.cases[k].name)];
     else words=[docSrc(r),r.kind,...(r.themes||[]).map(e=>themes[e]),...(r.stages||[])];
     searchTexts.set(r,norm(words.join(' ')));
@@ -132,28 +246,46 @@ function sortBy(r,k){
     case 'controls':return r.controls.length;
     case 'domain':return domains[r.domain];
     case 'id':return r.id;
-    case 'status':case 'control':case 'year':case 'type':return r[k];
+    case 'status':return stages.indexOf(r.status);
+    case 'control':case 'year':case 'type':return r[k];
   }
 }
 function list(){
+  if(tab==='glossary'){glossaryList();return}
   const parts=norm(states.q).split(' ');
   matches=rows.filter(r=>isMatch(r,parts));
   const validSort=track?['name','family','status','control','sources']:tab==='frameworks'?['name','domain','cases','controls']:['name','type','year'];
+  if(track&&!validSort.includes(states.sort))matches.sort(byPriority);
   if(validSort.includes(states.sort))matches.sort((a,b)=>String(sortBy(a,states.sort)).localeCompare(String(sortBy(b,states.sort)),'en',{numeric:true})*(states.desc?-1:1));
   const np=Math.ceil(matches.length/pageSize),page=Math.max(1,Math.min(Math.trunc(+states.p)||1,np)),slice=matches.slice((page-1)*pageSize,page*pageSize);
   const active=controls.some(([k])=>states[k])||states.q||states.sort||(tab==='library'&&states.topic);
   $('#result-summary').innerText=format(matches.length)+' results';
   let header=active?'<div class="active">'+format(matches.length)+' of '+format(rows.length)+' results '+action('reset',I('close',14)+'Clear all','plain')+'</div>':'';
   if(!matches.length){
-    results.innerHTML=header+'<div class="empty">'+I('search',30)+'<h2>No matching records</h2><p>Try a different name, remove a filter or explore another collection.</p>'+action('reset','Reset filters','btn')+(states.q?['tracker','outcomes','frameworks','library'].filter(p=>p!==tab).map(p=>'<a href="#'+p+'?q='+encodeURIComponent(states.q)+'">Search '+kinds[p].toLowerCase()+' →</a>').join(''):'')+'</div>';return;
+    if(track&&states.through&&!rows.length){
+      results.innerHTML='<div class="empty"><h2>No reports in this collection by '+formatDate(states.through)+'</h2><p>Try a later month to see when evidence appeared.</p>'+action('latest','Show latest','btn')+'</div>';return;
+    }
+    results.innerHTML=header+'<div class="empty">'+I('search',30)+'<h2>No matching records</h2><p>Try a different name, remove a filter or explore another collection.</p>'+action('reset','Reset filters','btn')+(track&&states.through?action('latest','Show latest','btn'):'')+(states.q?['tracker','outcomes','frameworks','library'].filter(p=>p!==tab).map(p=>'<a href="#'+p+'?q='+encodeURIComponent(states.q)+'">Search '+kinds[p].toLowerCase()+' →</a>').join(''):'')+'</div>';return;
   }
-  const cols=track?[['name',tab==='tracker'?'Threat vector':'Outcome'],['family','Category'],['status','Evidence'],['control','Safeguard'],['sources','Sources']]:
+  const cols=track?[['name',tab==='tracker'?'Threat vector':'Outcome'],['status','Evidence timeline'],['control','Safeguard']]:
     tab==='frameworks'?[['name','Technique'],['domain','Framework'],['cases','Linked cases'],['controls','Mitigations']]:[['name','Source'],['type','Source type'],['year','Year']];
   const className=(states.layout==='cards'?'cards':'table')+(track?' topic':tab==='frameworks'?' framework':' library');
   const th=cols.map(([k,title])=>action('sort',title+I(states.sort===k?(states.desc?'arrow-down':'arrow-up'):'arrow-down-up',13),'sort','data-key="'+k+'" aria-label="Sort by '+title+'" '+(states.sort===k?'aria-pressed="true"':''))).join('');
   const pages=np<2?'':'<div class="pages">'+action('prev',I('chevron-left',16)+'Previous','btn',page===1?'disabled':'')+'<span>Page '+page+' of '+np+'</span>'+action('next','Next'+I('chevron-right',16),'btn',page===np?'disabled':'')+'</div>';
+  const guide=track?'<div class="guide">'+I('info',15)+'<span>Each date marks the earliest report here for that stage. A dash means no dated record. <a href="#method">Ranking and stages</a> · <a href="#glossary">Glossary</a></span></div>':'';
+  const earlier=track&&states.through?'<div class="rewind">Reports through '+formatDate(states.through)+action('latest','Show latest','plain')+'</div>':'';
   const tip=track?I('info',16)+'<span>Evidence describes the activity observed. A listed safeguard may still need testing. <a href="#method">Read the criteria</a></span>':tab==='frameworks'?I('info',16)+'<span>Links come from the selected MITRE editions. Case counts include exercises where marked. A missing link means the edition lists no direct association.</span>':I('info',16)+'<span>Includes publications, field reports, policies and framework records. <a href="#method">See selection criteria</a></span>';
-  results.innerHTML=header+(track&&pickMode?compareBar():'')+'<div class="'+className+'"><div class="thead">'+th+'</div>'+slice.map(r=>track?topicRow(r):tab==='frameworks'?frameworkRow(r):libraryRow(r)).join('')+'</div>'+pages+'<p class="hint">'+tip+'</p>';
+  if(track&&!validSort.includes(states.sort)){
+    const grouped=groups.map(([key,label,summary],index)=>{
+      const set=slice.filter(t=>priority(t)===index);
+      if(!set.length)return '';
+      if(tab==='outcomes')label=label.replace('Observed threats','Observed outcomes');
+      return '<section class="group" id="section-'+key+'" tabindex="-1"><h2>'+label+numbers(set.length)+'</h2><p>'+summary+'</p>'+
+        '<div class="'+className+'"><div class="thead">'+th+'</div>'+set.map(topicRow).join('')+'</div></section>';
+    }).join('');
+    results.innerHTML=earlier+header+guide+(pickMode?compareBar():'')+grouped+'<p class="hint">'+tip+'</p>';return;
+  }
+  results.innerHTML=earlier+header+guide+(track&&pickMode?compareBar():'')+'<div class="'+className+'"><div class="thead">'+th+'</div>'+slice.map(r=>track?topicRow(r):tab==='frameworks'?frameworkRow(r):libraryRow(r)).join('')+'</div>'+pages+'<p class="hint">'+tip+'</p>';
 }
 const editUrl=(id,extra={})=>{
   const u=new URLSearchParams({...states,item:id,...extra});
@@ -164,9 +296,12 @@ function topicRow(t){
   const selecting=pickMode, picked=picks.includes(t.id);
   const code=(t.domain==='atlas'?'ATLAS':t.domain==='owasp'?'OWASP':'ATT&CK')+' '+t.code;
   const open=selecting?'<button type="button" data-act="choose" data-id="'+t.id+'" aria-pressed="'+picked+'" class="entry '+(picked?'picked':'')+'">':'<a class="entry" href="'+editUrl(t.id)+'">';
-  return open+'<span class="primary">'+svgBox(t)+'<span><b>'+H(t.title)+'</b><small>'+t.id+'<em></em>'+H(code)+'</small></span></span>'+
-    '<span class="category">'+families[t.id[0]]+'</span><span class="evidence">'+badge(t.status)+'</span><span class="control">'+badge(t.control,true)+'</span><span class="refcount">'+I('file-text',16)+t.refs.length+'</span>'+
-    '<span class="end">'+(selecting?'<span class="tick">'+(picked?I('check',15):'')+'</span>':arrow)+'</span><span class="cardText">'+H(t.summary)+'</span>'+(selecting?'</button>':'</a>');
+  const status='<span class="statusline">'+badge(t.status)+'<small>'+t.id+'<em></em>'+H(code)+'</small></span>';
+  return open+'<span class="primary"><span><b>'+H(t.title)+'</b><span class="blurb">'+H(t.insight)+'</span>'+status+'</span></span>'+
+    '<span class="progression">'+stageStrip(t)+'</span>'+
+    '<span class="guard">'+badge(t.control,true)+'<span>'+H(t.controlLabel)+'</span>'+
+      (t.safeguard?'<time datetime="'+t.safeguard.date+'">'+formatDate(t.safeguard.date,true)+'</time>':'')+'</span>'+
+    '<span class="end">'+(selecting?'<span class="tick">'+(picked?I('check',15):'')+'</span>':arrow)+'</span>'+(selecting?'</button>':'</a>');
 }
 function frameworkRow(r){
   return '<a class="entry" href="'+editUrl(r.key)+'"><span class="primary"><span><b>'+H(r.name)+'</b><small>'+r.id+(r.maturity?'<em></em>'+H(r.maturity):'')+(r.assessed.length?'<em></em>Tracker link':'')+'</small></span></span><span class="category">'+domains[r.domain]+'</span><span class="evidence">'+r.cases.length+'<small> case'+(r.cases.length===1?'':'s')+'</small></span><span class="control">'+r.controls.length+'<small> control'+(r.controls.length===1?'':'s')+'</small></span><span class="end">'+arrow+'</span><span class="cardText">'+H(r.tactics.map(k=>fw.tactics[k].name).join(' · '))+'</span></a>';
@@ -201,7 +336,7 @@ function mappingLink(t){
   if(row)return '<a class="maplink" href="'+link('frameworks',row.key)+'">'+name+I('arrow-right',16)+'</a>';
   return outside(t.domain==='owasp'?library.bola.url:fw.tactics[t.code].url,name,'maplink');
 }
-const shortLink=t=>'<a class="maplink" href="'+link(t.id[0]==='F'?'outcomes':'tracker',t.id)+'">'+H(t.id+' · '+t.title)+I('arrow-right',16)+'</a>';
+const shortLink=t=>'<a class="maplink" href="'+link(t.id[0]==='F'?'outcomes':'tracker',t.id)+dateQuery()+'">'+H(t.id+' · '+t.title)+I('arrow-right',16)+'</a>';
 function figure(chart){
   if(!chart)return '';
   const {title,caption,series}=chart;
@@ -213,12 +348,16 @@ function figure(chart){
   return '<figure class="plot"><strong>'+H(title)+'</strong>'+bars.join('')+'<figcaption>'+H(caption)+'</figcaption></figure>';
 }
 function topicDetail(t){
-  return header(t.title,t.id+'   /   '+families[t.id[0]],svgBox(t))+
-    '<p class="summary">'+H(t.summary)+'</p><div class="pair"><div>Evidence'+badge(t.status)+'</div><div>Safeguard'+badge(t.control,true)+'</div></div>'+
-    '<div class="finding">'+H(t.finding)+'</div>'+
+  const front=header(t.title,t.id+'   /   '+families[t.id[0]],svgBox(t))+
+    '<p class="summary">'+H(t.summary)+'</p>'+glossaryNote(t)+stageStrip(t)+
+    '<div class="pair"><div>Current stage'+badge(t.status)+'</div><div>Safeguard'+badge(t.control,true)+'</div></div>';
+  if(states.through)return front+'<p class="fine">Reports through '+formatDate(states.through)+' · <a href="'+link(tab,t.id)+'">View latest assessment</a></p>'+
+    resultNote(t)+chronology(t)+(!t.safeguard?'<p>'+H(t.defense)+'</p>':'')+references('Cited sources',t.refs);
+  return front+
+    '<div class="finding">'+H(t.finding)+'</div>'+resultNote(t)+
+    block('What to test next','<p>'+H(t.testNext)+'</p><div class="measure"><span>Suggested measure</span>'+H(t.measure)+'</div>')+chronology(t)+
     block('What the evidence shows',t.evidence.map(e=>'<div class="point"><p>'+H(e.text)+'</p>'+figure(e.chart)+citations(e.refs)+'</div>').join(''))+
     block('Safeguard', '<p><strong>'+H(t.defense)+'</strong></p><p>'+H(t.defenseNote)+'</p>'+citations(t.defenseRefs))+
-    block('Open question','<p>'+H(t.gap)+'</p><div class="measure"><span>Suggested measure</span>'+H(t.measure)+'</div>')+
     block('Framework mapping',mappingLink(t)+'<p>'+H(t.scope)+'</p>')+
     '<div id="sources">'+references('Cited sources',t.refs)+'</div>'+
     '<a class="maplink" href="#library?topic='+t.id+'">View all related sources in the library '+I('arrow-right',16)+'</a>'+
@@ -255,9 +394,9 @@ function sourceDetail(s){
 }
 function comparison(group){
   const tr=(label,fn)=>'<tr><th scope="row">'+label+'</th>'+group.map(t=>'<td>'+fn(t)+'</td>').join('')+'</tr>';
-  return header('Compare entries',group.length+' selected · '+data.date)+'<div class="scroll" tabindex="0"><table><thead><tr><th>Assessment</th>'+group.map(t=>'<th scope="col">'+shortLink(t)+'</th>').join('')+'</tr></thead><tbody>'+
-    tr('Evidence',t=>badge(t.status)+'<p>'+H(t.finding)+'</p>')+tr('Safeguard',t=>badge(t.control,true)+'<p>'+H(t.defense)+'</p><p>'+H(t.defenseNote)+'</p>')+
-    tr('Open question',t=>H(t.gap))+tr('Measure',t=>H(t.measure))+tr('Framework',mappingLink)+tr('Cited sources',t=>citations(t.refs))+'</tbody></table></div>';
+  return header('Compare entries',group.length+' selected · '+(states.through||data.date))+'<div class="scroll" tabindex="0"><table><thead><tr><th>Assessment</th>'+group.map(t=>'<th scope="col">'+shortLink(t)+'</th>').join('')+'</tr></thead><tbody>'+
+    tr('What happens',t=>H(t.summary))+tr('Evidence',t=>badge(t.status)+'<p>'+H(t.finding)+'</p>')+tr('Safeguard',t=>badge(t.control,true)+'<p>'+H(t.defense)+'</p><p>'+H(t.defenseNote)+'</p>')+
+    tr('History',t=>historyView(t,true))+(states.through?'':tr('Open question',t=>H(t.gap))+tr('Measure',t=>H(t.measure))+tr('Framework',mappingLink))+tr('Cited sources',t=>citations(t.refs))+'</tbody></table></div>';
 }
 function openDetail(){
   const item=rows.find(x=>(x.key||x.id)===states.item);
@@ -268,7 +407,7 @@ function openDetail(){
   const inner=compare?comparison(group):track?topicDetail(item):tab==='library'?sourceDetail(item):frameworkDetail(item);
   dialog.className=compare?'wide':'';
   dialog.innerHTML='<div class="dialogtools">'+action('copy',I('link',16)+'Copy link','plain')+button('print','print','Print or save PDF')+button('close','close','Close','dismiss')+'</div><div class="detailbody">'+inner+
-    '<p class="fine endnote">Cyber Threat Tracker · Satyapriya Krishna · Evidence through '+data.date+'</p></div>';
+    '<p class="fine endnote">Cyber Threat Tracker · Satyapriya Krishna · Evidence through '+(states.through||data.date)+'</p></div>';
   document.body.classList.add('modal');
   if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;
@@ -290,8 +429,10 @@ function method(){
   const archive=sources.filter(s=>s.arxiv);
   return '<article class="method">'+
     block('What the tracker covers','<p>This independent project connects cybersecurity investigations to research on AI agents. It covers 18 threat topics and five possible outcomes. An investigation can inform several entries. Each status refers to the behavior described in that entry, and the evidence note explains how directly it involves AI.</p><p>A threat vector is the general route by which someone seeks a cyber effect. Email is one example. Sending a deceptive link is a more specific behavior. Losing an account is a possible outcome. The tracker groups related behaviors so readers can follow the evidence across all three levels.</p>'+citations(['bodeau','spalax','prior']))+
+    block('How we set research priorities','<p>The tracker puts real actions with no directly tested safeguard in this collection first. The next group covers defenses whose effects remain unclear. We then list risks without a confirmed field outcome. A separate group covers safeguards that blocked a specific action or reduced unwanted outcomes in a documented test. Evidence in one setting cannot guarantee protection elsewhere.</p><p>Within each group, observed actions come first, followed by attempts, demonstrations and identified risks. More recent reports appear first within a stage. The order reflects gaps in our evidence. Decisions about urgent risks in a particular organization also depend on local exposure and the consequences of a failure.</p>')+
+    block('Reading the timeline','<p>Each row describes one behavior. Green marks the first dated record in this collection, yellow a controlled demonstration, orange a real attempt with an uncertain or unsuccessful outcome, and red a documented action in a real system. Color indicates the setting and strength of the evidence. It says nothing about frequency, harm or the effectiveness of a defense.</p><p>Evidence does not always appear in this order. A field report can precede a lab experiment. If the first source reports an action, the identification date and action date coincide. A blank stage has no separate dated record here. The current label gives priority to an observed action, then an attempt, then a demonstration, then a described possibility.</p><p>Dates refer to a public report, disclosure or cited version, which may come after the event itself. Select a month to reconstruct what the dated reports in this collection supported by then. Topics without a report by that month are omitted. Year-only dates enter the view in December. These views use today’s categories and do not establish when an event first happened worldwide.</p>')+
     block('Interpreting evidence','<p>Read each label alongside the finding. An action can occur in a real service during a sanctioned evaluation. That does not show that anyone deliberately misused AI. An action can also succeed without causing the harm someone intended.</p>'+defs(statuses,false))+
-    block('Interpreting safeguards','<p>The label describes the evidence available for a relevant control. A proposed extension or verification is identified separately in the entry. We do not assign a security rating.</p>'+defs(defenses,true))+
+    block('Interpreting safeguards','<p>A safeguard has its own date and evidence label. Its date refers to the cited guidance, test or field report. For a proposal it is the date of this assessment. A general control may predate evidence of a specific AI use. A proposed extension or verification is identified separately in the entry. We do not assign a security rating.</p>'+defs(defenses,true))+
     block('Public sources and limits','<p>The library combines 94 primary and contextual sources with 436 works from an earlier review. Seven appear in both collections, leaving 523 distinct sources. Only the sources cited in a specific entry support its assessment.</p><p>We screened 1,036 records from '+outside(library.prior.url,'<em>From Threat to Safeguard</em>')+' and selected 436 distinct papers and reports with arXiv identifiers across eight security topics. These span November 2022 through November 2026. We merged one duplicate and excluded one withdrawn work.</p><p>We reused the earlier AI-assisted reviews and checked 5,836 excerpt records against archived texts. We did not reread all 436 works. For this study, AI reviewers read the available full texts of 21 papers in the main bibliography and four additional studies of human performance. Extracted text can omit figures, formulas and table cells.</p><p>The selection favors English-language sources and organizations that publish their findings. A missing case is an evidence gap. Counts reflect published coverage, without estimating prevalence, severity or effectiveness. Policy decisions require local exposure data and independent validation. This is a dated research snapshot updated by hand.</p><p>'+anchor('library','Explore the research library →')+'</p>')+
     block('Research coverage','<p>Each bar counts works in the 436-work collection. One study can cover several topics. These research labels predate the tracker and have a broader scope than individual entries.</p>'+Object.entries(themes).map(([k,v])=>'<a href="#library?theme='+k+'">'+bar(v,archive.filter(r=>r.themes.includes(k)).length,archive.length)+'</a>').join('')+
     '<p>The main contribution of 128 works was a safeguard. Three addressed accidental errors. The other 125 addressed deliberate misuse. For each of these 125, we classified the strongest test the authors reported. In 40 studies, researchers designed their attacks with knowledge of the specific safeguard. Of these, 25 reported using feedback or search to refine the attack. These counts describe how researchers tested safeguards. They do not tell us how often a safeguard worked. Select a row to see the underlying studies.</p>'+Object.entries(tests).filter(([k])=>k!=='error').map(([k,v])=>'<a href="#library?test='+k+'">'+bar(v,archive.filter(r=>r.test===k).length,125)+'</a>').join(''))+
@@ -309,9 +450,20 @@ function exportRows(){
       ...matches.map(r=>[r.id,r.name,domains[r.domain],assoc(r.tactics,fw.tactics),r.maturity,assoc(r.cases,fw.cases),assoc(r.controls,fw.controls),r.assessed.map(t=>t.id).join(' '),r.url,readme+'assets/NOTICES.txt'])];
   }else matrix=[['Title','Author or organization','Year','Type','Publication','Source','Locator','Research labels','Safeguard test','Alternate source','Cited for','Further reading for'],
     ...matches.map(s=>[s.title,s.author,s.year,s.type,s.publication,s.url,s.where,s.themes?.map(t=>themes[t]).join(' | '),tests[s.test],s.alternate,...['refs','reading'].map(key=>topics.filter(t=>t[key].includes(s.id)).map(t=>t.id).join(' '))])];
+  if(track)matrix.forEach((r,i)=>{
+    const t=matches[i-1];
+    r.push(...(i?[groups[priority(t)][1],t.term,t.meaning,t.insight,t.testNext||'',(states.through?t.history.findLast(e=>e.ref===t.insightRef)?.url:null)||library[t.insightRef]?.url||'',t.safeguard?.result||'']:['Research priority','Security term','Plain meaning','Key finding','Suggested test','Finding source','Specific safeguard result']));
+  });
+  if(track)matrix.forEach((r,i)=>{
+    if(!i){r.push('Evidence through',...stages.map(k=>k+' · earliest report'),'Safeguard date','Dated evidence and sources');return}
+    const t=matches[i-1],dates=stageDates(t);
+    const events=[...t.history,...(t.safeguard?[{...t.safeguard,stage:'Safeguard · '+t.control}]:[])];
+    r.push(states.through||data.date,...stages.map(k=>dates[k]||''),t.safeguard?.date||'',
+      events.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.stage,e.text,e.url||library[e.ref]?.url||'Tracker proposal'].join(' · ')).join('\n'));
+  });
   if(track)matrix.forEach((r,i)=>r.push(i?matches[i-1].refs.map(k=>library[k].alternate).filter(Boolean).join(' '):'Alternate source links'));
-  matrix.forEach((r,i)=>r.unshift(i?'Cyber Threat Tracker · '+data.date:'Edition',i?readme+link(tab,matches[i-1].key||matches[i-1].id):'Permalink'));
-  const a=document.createElement('a');a.download='cyber-'+tab+'-'+data.date+'.csv';
+  matrix.forEach((r,i)=>r.unshift(i?'Cyber Threat Tracker · '+data.date:'Edition',i?readme+link(tab,matches[i-1].key||matches[i-1].id)+dateQuery():'Permalink'));
+  const a=document.createElement('a');a.download='cyber-'+tab+'-'+(states.through||data.date)+'.csv';
   a.href=URL.createObjectURL(new Blob([toCSV(matrix)],{type:'text/csv;charset=utf-8'}));
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   note('Exported '+format(matches.length)+' records');
@@ -320,8 +472,8 @@ async function copyLink(){
   const valid=topics.map(t=>t.id);
   const selected=[...new Set((states.compare||'').split(',').filter(k=>valid.includes(k)))].slice(0,3);
   const hash=selected.length>=2?'#tracker?compare='+selected.join(','):link(tab,states.item);
-  try{await navigator.clipboard.writeText(readme+hash);dialog.querySelector('[data-act=copy]').innerHTML=I('check',16)+'Link copied';}
-  catch{window.prompt('Copy this link',readme+hash);}
+  try{await navigator.clipboard.writeText(readme+hash+dateQuery());dialog.querySelector('[data-act=copy]').innerHTML=I('check',16)+'Link copied';}
+  catch{window.prompt('Copy this link',readme+hash+dateQuery());}
 }
 function repaint(){topbar();list()}
 function setChoice(id){
@@ -335,13 +487,25 @@ function setChoice(id){
 function act(btn){
   const {act,key,id}=btn.dataset;
   switch(act){
+    case 'jump':{
+      states={through:states.through||'',layout:states.layout||''};
+      route({section:id});
+      break;
+    }
+    case 'stage':{
+      const stage=btn.dataset.stage;
+      route({status:states.status===stage?'':stage,p:''},'replace');
+      overview.querySelector('[data-stage="'+stage+'"]')?.focus({preventScroll:true});
+      break;
+    }
+    case 'latest':route({through:'',p:''},'replace');break;
     case 'export':exportRows();break;
     case 'print':window.print();break;
     case 'copy':copyLink();break;
     case 'close':dismiss();break;
     case 'list':case 'grid':route({layout:act==='grid'?'cards':''},'replace',false);repaint();toolbar.querySelector('[data-act="'+act+'"]').focus({preventScroll:true});break;
     case 'sort':route({sort:key,desc:states.sort===key&&!states.desc?'yes':'',p:''},'replace',false);list();results.querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true});break;
-    case 'reset':states={layout:states.layout||''};route({},'replace');break;
+    case 'reset':states={layout:states.layout||'',through:states.through||''};route({},'replace');break;
     case 'picking':pickMode=!pickMode;picks=[];repaint();toolbar.querySelector('[data-act="picking"]').focus({preventScroll:true});break;
     case 'choose':case 'remove':setChoice(id);break;
     case 'compare':route({compare:picks.join(',')});break;
@@ -353,7 +517,7 @@ function bind(){
   window.addEventListener('hashchange',()=>{
     const prev=tab,previous=states;parse();
     // In-list deep links do not need to rebuild the table or move keyboard focus.
-    if(tab===prev&&states.item&&Object.keys({...previous,...states}).every(k=>k==='item'||previous[k]===states[k])&&rows.some(x=>(x.key||x.id)===states.item)&&!states.compare){openDetail();return}
+    if(tab===prev&&tab!=='glossary'&&tab!=='method'&&states.item&&Object.keys({...previous,...states}).every(k=>k==='item'||previous[k]===states[k])&&rows.some(x=>(x.key||x.id)===states.item)&&!states.compare){openDetail();return}
     if(prev!==tab&&(!track||!['tracker','outcomes'].includes(prev))){picks=[];pickMode=false}
     render(prev!==tab&&!(track&&['tracker','outcomes'].includes(prev)));
   });
@@ -365,6 +529,11 @@ function bind(){
       const r=dialog.getBoundingClientRect();
       if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)dismiss();
     }
+  });
+  overview.addEventListener('change',e=>{
+    if(e.target.id!=='through')return;
+    route({through:e.target.value,p:''},'replace');
+    $('#through').focus({preventScroll:true});
   });
   $('#explorer').addEventListener('change',e=>{
     if(!e.target.matches('select'))return;
@@ -393,8 +562,8 @@ function bind(){
   dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
 }
 async function start(){
-  [data,library,fw]=await Promise.all(['tracker.json','sources.json','frameworks.json'].map(get));
-  topics=data.topics;
+  [data,library,fw]=await Promise.all(['tracker.json?v=2','sources.json','frameworks.json'].map(get));
+  topics=data.topics;calendar=months(data);
   sources=Object.entries(library).map(([id,r])=>({...r,id})).sort((a,b)=>(parseInt(b.year)||0)-(parseInt(a.year)||0)||a.title.localeCompare(b.title));
   for(const r of fw.rows){
     r.key=r.domain+'-'+r.id;

@@ -6,7 +6,7 @@ export const statuses = {
   Observed:'An investigation documents the named activity in a real system. How much the agent contributed can still be uncertain.',
   Attempted:'The record describes an attempt. The intended result failed or could not be independently confirmed.',
   Demonstrated:'A study or exercise reproduced the behavior under controlled conditions. Outcomes in deployed systems may differ.',
-  Identified:'The source identifies the specific risk. These records do not establish that it occurred or give a rate in practice.'
+  Identified:'The earliest dated evidence in this collection flags a risk. When the tracker itself raises the possibility, the entry identifies it as a proposal.'
 };
 export const defenses = {
   'Field use':'Investigators documented a relevant control in use. Its effect on other incidents remains uncertain.',
@@ -18,11 +18,12 @@ export const domains={atlas:'ATLAS', enterprise:'ATT&CK Enterprise', mobile:'ATT
 export const themes={'T1.1':'Instructions in text','T1.2':'Visual and interface manipulation','T1.3':'Memory and retrieval','T1.4':'Tools and software supply chains','T1.5':'Model tampering','T2.2':'Offensive cyber capability','T6.1':'Execution isolation','T6.2':'Identity and permissions'};
 export const tests={adaptive_strong:'Tailored with feedback or search',adaptive_weak:'Tailored, feedback unclear',static:'Fixed attacks',co_trained:'Joint training',none:'No direct attack test',error:'Accidental errors'};
 export const palette={Observed:'field',Attempted:'attempt',Demonstrated:'lab',Identified:'identified','Field use':'field','Lab tested':'lab',Guidance:'blue',Proposed:'neutral',Realized:'field',Feasible:'identified',Exercise:'lab',Incident:'field',Campaign:'blue',Research:'neutral'};
-export const kinds={tracker:'Threat vectors',outcomes:'Outcomes',frameworks:'Framework index',library:'Research library',method:'Methodology'};
+export const kinds={tracker:'Threat vectors',outcomes:'Outcomes',frameworks:'Framework index',library:'Research library',glossary:'Glossary',method:'Methodology'};
 export const desc={
-  tracker:'Explore how AI agents are used in cyber operations, what investigators have observed, and which safeguards have been tested.',
+  tracker:'This tracker connects real cyber incidents to lab studies of AI agents. It helps ML researchers see which defenses have worked and what to test next.',
   frameworks:'Browse techniques across MITRE ATT&CK and ATLAS. Follow links to documented cases, relevant controls and tracker assessments.',
   library:'Search the papers, incident reports, policies and datasets behind the tracker. Open a source to find its original publication and related topics.',
+  glossary:'Look up a security term, search in everyday language or enter a framework ID. Each explanation leads to an example in the tracker.',
   method:'How the evidence is selected, what the labels mean, and where the record leaves questions open.'
 };
 export function escape(value) {

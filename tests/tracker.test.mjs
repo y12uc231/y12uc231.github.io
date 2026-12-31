@@ -76,7 +76,7 @@ test('the library merges seven overlapping works and retains source locators and
     }
   }
   for (const id of ['bodeau', 'spalax', 'prior', 'stix', 'atlasv', 'bola']) {
-    assert.ok(sources[id]?.where, `Missing methodology reference ${id}`);
+    assert.ok(sources[id]?.where || t.history.some(e=>e.ref===id && e.basis && sources[id]?.arxiv), `Missing methodology reference ${id}`);
   }
   assert.match(sources.stix.publication, /\b20\.2\b/);
   assert.ok(sources.atlasv.url.endsWith(`/ATLAS-${edition}.yaml`));
@@ -115,6 +115,7 @@ test('each finding cites a source and related reading stays separate from the ev
     unique(t.defenseRefs, `${t.id} safeguard citations`);
     assert.ok(t.evidence.length >= 2, t.id);
     const cited = new Set(t.defenseRefs);
+    for (const e of t.history) cited.add(e.ref);
     for (const item of t.evidence) {
       required(item, ['text'], t.id);
       unique(item.refs, `${t.id} evidence citations`);
@@ -122,7 +123,7 @@ test('each finding cites a source and related reading stays separate from the ev
       for (const id of item.refs) cited.add(id);
     }
     assert.deepEqual(new Set(t.refs), cited, `${t.id} source list differs from inline citations`);
-    for (const id of cited) assert.ok(sources[id]?.where, `${t.id} lacks a locator for ${id}`);
+    for (const id of cited) assert.ok(sources[id]?.where || t.history.some(e=>e.ref===id && e.basis && sources[id]?.arxiv), `${t.id} lacks a locator for ${id}`);
     if (t.control !== 'Proposed') {
       assert.ok(t.defenseRefs.some(id => sources[id].type === expected[t.control]), `${t.id} lacks support for ${t.control}`);
     }
@@ -248,4 +249,70 @@ test('chart values and denominators agree with the cited comparisons', () => {
   assert.deepEqual(values('A2'), [[+(100*330/3177).toFixed(2)],[+(100*18/264).toFixed(2)]]);
   assert.deepEqual(values('B4'), [[3,50],[8,50],[15,50]]);
   assert.deepEqual(values('E1'), [[8.01],[50.90]]);
+});
+
+import {stageDates,stages,strongest,months,snapshot,priority,byPriority,monthOf} from '../cyber-threat-tracker/milestones.js';
+import {basics} from '../cyber-threat-tracker/glossary.js';
+
+test('each dated event and takeaway has support and all reported stages match the timeline',()=>{
+  for(const t of topics){
+    required(t,['term','meaning','insight','insightRef','testNext','controlLabel'],t.id);
+    assert.ok(t.refs.includes(t.insightRef),t.id);
+    const dates=t.history.map(e=>e.date);
+    assert.deepEqual(dates,dates.toSorted());
+    for(const e of [...t.history,t.safeguard]){
+      assert.match(e.date,/^\d{4}(-(?:0[1-9]|1[0-2])(-(?:0[1-9]|[12]\d|3[01]))?)?$/);
+      assert.ok(e.date<=date,t.id);
+      assert.ok(e.text.trim(),t.id);
+      if(e!==t.safeguard){
+        assert.ok(stages.includes(e.stage)&&e.ref&&e.basis,t.id);
+      }
+      if(e.ref)assert.ok(sources[e.ref]&&t.refs.includes(e.ref),e.ref);
+      if(e.url)assert.equal(new URL(e.url).protocol,'https:');
+    }
+    assert.equal(t.status,strongest(t.history),t.id);
+    assert.equal(stageDates(t).Identified,dates[0]);
+    if(t.control==='Proposed'){
+      assert.equal(t.safeguard.date,date);
+      assert.ok(!t.safeguard.result&&!t.safeguard.ref);
+    }else assert.ok(t.defenseRefs.includes(t.safeguard.ref));
+  }
+});
+
+test('monthly views exclude future incidents, proposals, results and later synthesis',()=>{
+  const data={topics,date},calendar=months(data);
+  assert.equal(calendar.length,48);
+  for(const m of calendar.slice(1)){
+    const past=snapshot(data,m);
+    for(const t of past){
+      assert.ok(t.history.every(e=>monthOf(e.date)<=m),t.id);
+      assert.ok(!t.safeguard||monthOf(t.safeguard.date)<=m);
+      assert.ok(!t.safeguard?.result||monthOf(t.safeguard.resultDate||t.safeguard.date)<=m);
+      assert.ok(!t.evidence.length&&!t.reading.length&&!t.testNext);
+      assert.equal(t.status,strongest(t.history));
+      assert.ok(t.refs.includes(t.insightRef));
+    }
+  }
+  const at=(id,m)=>snapshot(data,m).find(t=>t.id===id);
+  assert.equal(at('A2','2024-02').status,'Identified');
+  assert.equal(at('A2','2024-11').status,'Demonstrated');
+  assert.equal(at('E1','2025-12').control,'No record');
+  assert.equal(at('E1','2026-02').control,'Lab tested');
+  assert.equal(priority(at('F5','2026-07')),1);
+  assert.equal(priority(at('F5','2026-08')),3);
+});
+
+test('research ordering puts field gaps first and limits positive claims to dated results',()=>{
+  const ordered=topics.filter(t=>t.id[0]!=='F').sort(byPriority);
+  assert.deepEqual(ordered.map(priority),[...Array(9).fill(0),1,1,...Array(5).fill(2),3,3]);
+  assert.ok(ordered.slice(0,9).every(t=>t.status==='Observed'&&['Proposed','Guidance'].includes(t.control)));
+  assert.deepEqual(topics.filter(t=>priority(t)===3).map(t=>t.id),['D2','E1','F5']);
+  assert.ok(ordered.every(t=>!t.safeguard.result||t.safeguard.ref));
+});
+test('glossary terms point to real entries',()=>{
+  unique([...basics.map(r=>r[0]),...topics.map(t=>t.term)],'glossary');
+  for(const [term,meaning,ids] of basics){
+    assert.ok(term&&meaning);
+    for(const id of ids.split(' '))assert.ok(topics.some(t=>t.id===id),id);
+  }
 });
