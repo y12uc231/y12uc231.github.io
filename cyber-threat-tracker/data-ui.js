@@ -24,7 +24,7 @@ export const desc={
   frameworks:'Browse techniques across MITRE ATT&CK and ATLAS. Follow links to documented cases, relevant controls and tracker assessments.',
   library:'Search the papers, incident reports, policies and datasets behind the tracker. Open a source to find its original publication and related topics.',
   glossary:'Look up a security term, search in everyday language or enter a framework ID. Each explanation leads to an example in the tracker.',
-  about:'The tracker helps ML researchers see where each cyber threat vector involving AI agents stands, what damage has been reported and which safeguards have been tested.',
+  about:'The Cyber Threat Tracker is a public research tool for following cyber threat vectors involving AI agents. It shows the stage of each vector, its reported impact and the evidence for safeguards.',
   method:'How the evidence is selected, what the labels mean, and where the record leaves questions open.'
 };
 export function escape(value) {

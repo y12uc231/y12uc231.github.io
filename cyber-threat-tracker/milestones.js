@@ -88,3 +88,20 @@ export function byImpact(a,b,lowFirst=false){
   if(y===null)return -1;
   return lowFirst?x-y:y-x;
 }
+
+// Reconstruct evidence known by each month, without treating repeated entries
+// as independent incident reports. One source can support several threat vectors.
+export function monthlyCoverage(data){
+  const counted=new Set();
+  return months(data).reverse().map(month=>{
+    const vectors=snapshot(data,month).filter(t=>t.vector);
+    const counts=Object.fromEntries(stages.map(stage=>[stage,vectors.filter(t=>t.status===stage).length]));
+    const reports=[];
+    for(const t of vectors)for(const e of t.history){
+      if(e.stage!=='Observed'||!e.ref||counted.has(e.ref))continue;
+      counted.add(e.ref);reports.push(e.ref);
+    }
+    return {month,counts,total:vectors.length,reports,cumulative:counted.size,
+      gaps:vectors.filter(t=>priority(t)===0).length};
+  });
+}

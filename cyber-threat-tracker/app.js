@@ -1,7 +1,7 @@
 import {basics} from './glossary.js';
-import {impact,byImpact,impactScale,groups,byPriority,priority,stages,stageDates,formatDate,snapshot,months} from './milestones.js?v=7';
+import {monthlyCoverage,impact,byImpact,impactScale,groups,byPriority,priority,stages,stageDates,formatDate,snapshot,months} from './milestones.js?v=9';
 import {icon as I} from './icons.js';
-import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js?v=7';
+import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js?v=9';
 const $=q=>document.querySelector(q);
 const dialog=$('#detail'),hero=$('#intro'),results=$('#results'),toolbar=$('#toolbar'),filters=$('#filters');
 const get=async path=>{const r=await fetch(path);if(!r.ok)throw new Error(path);return r.json()};
@@ -219,8 +219,11 @@ function render(reset=true){
       hero.querySelector('h1').textContent='About the Cyber Threat Tracker';
       results.replaceChildren($('#about-page').content.cloneNode(true));
       results.querySelector('.stage-key').innerHTML=stageKey();
+      results.querySelector('.impact-guide').innerHTML='<ol class="stage-defs">'+impactScale.map(([label,meaning],i)=>
+        '<li><strong class="impact imp'+(i+1)+'">'+(i+1)+'/4 · '+label+'</strong><span>'+meaning+'</span></li>').join('')+'</ol>';
+      drawTrend();
       displayExample('customer');
-      results.querySelector('.demo-options').addEventListener('click',e=>{
+      results.querySelector('.access-demo .demo-options').addEventListener('click',e=>{
         const choice=e.target.closest('[data-role]');
         if(choice)displayExample(choice.dataset.role);
       });
@@ -498,6 +501,58 @@ function closeDetail(){
 function dismiss(){
   route({item:'',compare:''},'replace',false);closeDetail();document.title=(track?'':kinds[tab]+' · ')+'Cyber Threat Tracker';
 }
+function drawTrend(){
+  const series=monthlyCoverage(data);
+  const latest=series.at(-1),prior=series.at(-13);
+  const chart=results.querySelector('.trend');
+  const slider=chart.querySelector('#trend-month'),plot=chart.querySelector('.trend-plot');
+  const readout=chart.querySelector('#trend-readout');
+  let reports=false;
+  const comparison=prior?'By '+formatDate(prior.month)+', investigators had observed '+prior.counts.Observed+' of the '+prior.total+' tracked threat vectors in real systems. ':'';
+  results.querySelector('#trend-intro').textContent=comparison+'By '+formatDate(latest.month)+', that number had reached '+latest.counts.Observed+' of '+latest.total+'. For '+latest.gaps+' of those '+latest.counts.Observed+', the cited sources still give no direct test of the suggested safeguard.';
+  slider.max=series.length-1;
+  slider.value=slider.max;
+  chart.style.setProperty('--months',series.length);
+  const years=[...new Set(series.map(d=>d.month.slice(0,4)))];
+  chart.querySelector('.trend-years').innerHTML=years.map(year=>'<span style="grid-column:span '+series.filter(d=>d.month.startsWith(year)).length+'">'+year+'</span>').join('');
+  function selectMonth(index){
+    slider.value=index;
+    const d=series[index];
+    const date=formatDate(d.month);
+    slider.setAttribute('aria-valuetext',date);
+    plot.querySelectorAll('.month').forEach((bar,i)=>bar.classList.toggle('chosen',index===i));
+    const link='#tracker'+(d===latest?'':'?through='+d.month);
+    const legend=reports?
+      '<span>'+d.reports.length+' new report'+(d.reports.length===1?'':'s')+' · '+d.cumulative+' to date</span>'+d.reports.map(k=>outside(library[k].url,H(library[k].author),'trend-source')).join(''):
+      stages.map(stage=>'<span class="trend-count '+palette[stage]+'"><i></i>'+stage+' <b>'+d.counts[stage]+'</b></span>').join('');
+    readout.innerHTML='<a href="'+link+'" aria-label="Open the tracker for '+date+'">'+date+' →</a><div>'+legend+'</div>';
+  }
+  function draw(){
+    const peak=Math.max(1,...series.map(d=>reports?d.reports.length:d.total));
+    const step=reports?Math.max(1,Math.ceil(peak/3)):Math.max(1,Math.ceil(peak/4));
+    const max=Math.ceil(peak/step)*step;
+    const ticks=Array.from({length:max/step+1},(_,i)=>'<div class="tick-line" style="bottom:'+100*i*step/max+'%"><span>'+step*i+'</span></div>');
+    chart.querySelector('#trend-title').textContent=reports?'New field reports by month':'Threat vectors by month';
+    chart.querySelector('figcaption').textContent=reports?
+      'Each source counts once, in the first month it documents an observed action. Several reports can cover the same incident.':
+      'Each bar counts the vectors in the collection that month, grouped by their strongest evidence. Growth reflects published coverage and does not measure the frequency of attacks.';
+    const mark=(cls,n)=>'<i class="'+cls+'" style="height:'+100*n/max+'%"></i>';
+    plot.innerHTML=ticks.join('')+series.map((d,i)=>'<div class="month" data-month="'+i+'">'+
+      (reports?mark('reports',d.reports.length):stages.map(stage=>mark(palette[stage],d.counts[stage])).join(''))+'</div>').join('');
+    selectMonth(Number(slider.value));
+  }
+  chart.querySelectorAll('[data-trend]').forEach(button=>button.addEventListener('click',()=>{
+    reports=button.dataset.trend==='reports';
+    chart.querySelectorAll('[data-trend]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    draw();
+  }));
+  plot.addEventListener('click',e=>{
+    const rect=plot.getBoundingClientRect();
+    selectMonth(Math.min(series.length-1,Math.max(0,Math.floor((e.clientX-rect.left)*series.length/rect.width))));
+  });
+  slider.addEventListener('input',()=>selectMonth(Number(slider.value)));
+  draw();
+}
 function displayExample(role){
   const accountant=role==='accountant';
   const example=keyset(topics,'B2');
@@ -508,7 +563,7 @@ function displayExample(role){
     '<div class="demo-node"><div>'+I('user',25)+'</div>'+(accountant?'Accountant':'Customer A')+'</div>'+
     '<div class="demo-arrow">'+I('arrow-right',21)+'</div><div class="demo-node"><div>'+I('cpu',25)+'</div>AI assistant</div>'+
     '<div class="demo-branch"></div><div class="invoices">'+invoice('Invoice A',true)+invoice('Invoice B',accountant)+'</div>';
-  results.querySelector('figcaption').textContent=accountant?
+  results.querySelector('.access-demo figcaption').textContent=accountant?
     'The accountant is authorized to read both invoices. Blocking either would interrupt approved work.':
     'Customer A should see only invoice A. Returning invoice B would disclose another customer’s record.';
   results.querySelector('.example-assessment').innerHTML='<div><small>Threat vector · B2</small><a href="#tracker?item=B2">'+H(example.vector.route)+'</a></div>'+

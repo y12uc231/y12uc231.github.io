@@ -369,3 +369,33 @@ test('both impact sort directions put unrated entries last',()=>{
     assert.ok(levels.slice(scored.length).every(l=>l===null));
   }
 });
+
+test('About keeps stage and impact explanations visible without expanding a menu',()=>{
+  const about=readFileSync(new URL('../cyber-threat-tracker/index.html',import.meta.url),'utf8').split('<template id="about-page">')[1].split('</template>')[0];
+  assert.ok(about.includes('class="stage-key"') && about.includes('class="impact-guide"'));
+  assert.doesNotMatch(about,/<details|<summary/);
+  assert.match(about, /Unknown/);
+  assert.match(about, /No field outcome/);
+});
+
+import {monthlyCoverage} from '../cyber-threat-tracker/milestones.js';
+test('the About chart covers the dated threat vectors and counts each field source once',()=>{
+  const series=monthlyCoverage({topics,date});
+  assert.equal(series.length,48);
+  assert.equal(series[0].month,'2023-01');
+  assert.equal(series.at(-1).month,'2026-12');
+  assert.equal(series.at(-13).total,8);
+  assert.equal(series.at(-13).counts.Observed,3);
+  assert.deepEqual(series.at(-1).counts,{Identified:2,Demonstrated:3,Attempted:2,Observed:11});
+  assert.equal(series.at(-1).gaps,9);
+  const ids=series.flatMap(row=>row.reports);
+  assert.equal(ids.length,14);
+  unique(ids,'observed source IDs across months');
+  assert.deepEqual(series.at(-1).reports.sort(),['cloudflare','crowd']);
+  for(const row of series){
+    assert.equal(Object.values(row.counts).reduce((n,i)=>n+i,0),row.total);
+    const current=snapshot({topics,date},row.month).filter(t=>t.id[0]!=='F');
+    assert.equal(row.total,current.length);
+    assert.equal(row.cumulative,new Set(current.flatMap(t=>t.history.filter(e=>e.stage==='Observed').map(e=>e.ref))).size);
+  }
+});

@@ -16,8 +16,8 @@
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/portfolio.css">
-<link rel="stylesheet" href="tracker.css?v=7">
-<script type="module" src="app.js?v=7"></script>
+<link rel="stylesheet" href="tracker.css?v=9">
+<script type="module" src="app.js?v=9"></script>
 </head>
 <body>
 <a class="skip" href="#explorer">Skip to results</a>
@@ -55,6 +55,27 @@
 </div></footer>
 <template id="about-page">
 <article class="about">
+<section class="trend-intro">
+<h2>Why this matters</h2>
+<p id="trend-intro"></p>
+<figure class="trend" aria-labelledby="trend-title">
+  <div class="demo-controls"><strong id="trend-title">Threat vectors by month</strong>
+    <div class="demo-options" role="group" aria-label="Choose chart">
+      <button type="button" data-trend="stages" aria-pressed="true">Stages</button>
+      <button type="button" data-trend="reports" aria-pressed="false">Field reports</button>
+    </div>
+  </div>
+  <div class="trend-plot" aria-hidden="true"></div>
+  <div class="trend-years" aria-hidden="true"></div>
+  <input type="range" min="0" step="1" id="trend-month" aria-label="Month shown in the chart summary">
+  <div id="trend-readout" aria-live="polite"></div>
+  <figcaption></figcaption>
+</figure>
+</section>
+<section class="about-key">
+<h2>What the tracker contributes</h2>
+<p>Incident reports describe what happened. Lab studies show what researchers tested. Each entry connects the two, links to the original evidence and suggests a test for a remaining gap. You can compare entries or export the data for your own research.</p>
+</section>
 <h2>How to read a threat vector</h2>
 <p>A threat vector is a route to a security failure. Here, an AI assistant can request invoices through a billing app. Switch users to see whose records it should be allowed to read.</p>
 <figure class="access-demo" aria-labelledby="demo-title">
@@ -68,12 +89,25 @@
   <figcaption aria-live="polite"></figcaption>
 </figure>
 <div class="example-assessment"></div>
-<p>The <strong>stage</strong> tells you what investigators documented. The <strong>impact</strong> describes the reported consequences. The <strong>safeguard</strong> shows what evidence supports a defense. A real incident can have a recommended safeguard that still needs testing.</p>
-<details class="about-stages"><summary>What the four stages mean</summary><div class="stage-key"></div></details>
-<p class="about-links"><a href="#tracker?item=B2">Read the incident report and evidence →</a> <a href="#glossary">Glossary</a> <a href="#method">Methods</a></p>
+<p class="example-note">In the <a href="#tracker?item=B2">reported case</a>, the app disclosed a private record. That is why the stage is <strong>Observed</strong> and the impact is <strong>2/4</strong>. The diagram shows how the app should handle requests.</p>
+<section class="about-key">
+<h2>What the four stages mean</h2>
+<p>The circled stage shows the strongest evidence for that use of AI. Dates mark the earliest reports in our collection. A field report can appear before a lab test.</p>
+<div class="stage-key"></div>
+</section>
+<section class="about-key">
+<h2>How we rate impact</h2>
+<p>Our four-point scale rates the most serious consequence documented for each entry by the selected month. It doesn’t predict future damage or tell us how much harm AI added.</p>
+<div class="impact-guide"></div>
+<p><strong>Unknown</strong> means investigators observed the action but couldn’t establish its consequences. <strong>No field outcome</strong> means there’s no confirmed result in a real system. Both appear last when you sort by impact.</p>
+</section>
+<section class="about-key">
+<h2>What the safeguard label means</h2>
+<p>A safeguard can be <strong>proposed</strong>, recommended in <strong>guidance</strong>, <strong>lab tested</strong> or in <strong>field use</strong>. In the invoice example, guidance recommends checking permission for each record. We found no direct test of that safeguard in the cited reports.</p>
+</section>
 <h2>Contribute</h2>
 <p>I’m writing a paper about the tracker. If you’d like to collaborate or suggest a study or incident, <a href="mailto:spkrishnaofficial@gmail.com?subject=Cyber%20Threat%20Tracker">get in touch</a>.</p>
-<a class="return-link" href="#tracker">Explore the tracker →</a>
+<div class="about-links"><a href="#tracker">Explore the tracker →</a><a href="#glossary">Glossary</a><a href="#method">Methods</a></div>
 </article>
 </template>
 <dialog id="incident-dialog" aria-labelledby="report-title">
