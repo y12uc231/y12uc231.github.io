@@ -17,7 +17,7 @@
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/portfolio.css">
 <link rel="stylesheet" href="tracker.css?v=10">
-<script type="module" src="app.js?v=10"></script>
+<script type="module" src="app.js?v=11"></script>
 </head>
 <body>
 <a class="skip" href="#explorer">Skip to results</a>
@@ -38,7 +38,7 @@
 <section id="hero"><div class="narrow hero-in">
 <div id="intro">
 <h1>Cyber Threat Tracker</h1>
-<p>Track cyber threat vectors involving AI agents, the harm reported and the safeguards tested so far.</p>
+<p>This tracker links cyber threat vectors involving AI agents to reported incidents, documented harm and tests of safeguards.</p>
 </div>
 <aside id="overview" aria-label="Evidence by stage" hidden></aside>
 </div></section>
@@ -75,10 +75,10 @@
 </section>
 <section class="about-key">
 <h2>What the tracker contributes</h2>
-<p>A lab test may measure whether an agent followed an instruction, while an incident report describes whose data it exposed. The tracker links each finding to its source and proposes an experiment to test what remains uncertain.</p>
+<p>A lab test can show whether an agent follows a misleading instruction. An incident report can reveal whose data the agent exposed. The tracker connects these findings, links to the original sources and proposes experiments to resolve open questions.</p>
 </section>
 <h2>An example from a billing app</h2>
-<p>A threat vector is a route to a security failure. In this example, an assistant can request invoices through a billing app. Which invoices it should receive depends on who made the request.</p>
+<p>A threat vector is a route through which someone could harm a system or its users. Here, an assistant requests invoices through a billing app. The app should only return invoices the person using the assistant has permission to read.</p>
 <figure class="access-demo" aria-labelledby="demo-title">
   <div class="demo-controls"><strong id="demo-title">Who is the assistant helping?</strong>
     <div class="demo-options" role="group" aria-label="Choose a user">
@@ -93,18 +93,18 @@
 <p class="example-note">In the <a href="#tracker?item=B2">reported incident</a>, the app disclosed another customer’s record. The diagram shows the expected behavior.</p>
 <section class="about-key">
 <h2>What the four stages mean</h2>
-<p>The circle marks the strongest evidence so far. Dates show the earliest report we found for each stage. A dash means we found none.</p>
+<p>The circle marks the stage with the strongest evidence. Each date is the earliest report we found for that stage. A dash means we found no report.</p>
 <div class="stage-key"></div>
 </section>
 <section class="about-key">
 <h2>How we rate impact</h2>
-<p>The score reflects the most serious documented consequence in a linked incident. An incident can involve several threat vectors. The score does not isolate the harm caused by one vector or by AI.</p>
+<p>We score the most serious consequence investigators documented in a related incident. Several threat vectors can contribute to the same incident, so the score cannot tell us how much harm any one vector or AI itself caused.</p>
 <div class="impact-guide"></div>
 <p><strong>Unknown</strong> means investigators observed the action but couldn’t establish its consequences. <strong>No field outcome</strong> means there’s no confirmed result in a real system. Neither receives a score.</p>
 </section>
 <section class="about-key">
 <h2>Safeguards</h2>
-<p>A safeguard can be <strong>proposed</strong>, recommended in <strong>guidance</strong>, <strong>lab tested</strong> or in <strong>field use</strong>. For example, OWASP recommends checking access to each invoice. The sources for this case give no direct test of that check.</p>
+<p>We distinguish <strong>proposed</strong> safeguards from published <strong>guidance</strong>. We also record whether a safeguard has been <strong>lab tested</strong> or documented in <strong>field use</strong>. For example, OWASP recommends checking permissions for each record. We found no test of that safeguard in the reports on the billing app.</p>
 </section>
 <h2>Contribute</h2>
 <p><a href="mailto:spkrishnaofficial@gmail.com?subject=Cyber%20Threat%20Tracker">Contact the author</a> about research collaborations, new evidence or corrections.</p>

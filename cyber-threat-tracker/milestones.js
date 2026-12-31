@@ -40,7 +40,7 @@ export function snapshot(data,through){
       insight:record.text,insightRef:record.ref,finding:record.text,keywords:t.title+' '+t.summary,
       evidence:[],reading:[],gap:'',testNext:'',measure:'',scope:'',
       control:safeguard?t.control:'No record',controlLabel:safeguard?t.controlLabel:'No safeguard reported',
-      defense:safeguard?.text||'No dated safeguard in this collection by the selected month.',
+      defense:safeguard?.text||'We found no report of a safeguard by the selected month.',
       defenseNote:'',defenseRefs,
       refs:[...new Set([...history.map(e=>e.ref).filter(Boolean),...defenseRefs])]
     }];
@@ -66,10 +66,10 @@ export function byPriority(a,b){
 // A transparent editorial rating of consequences in a specific report. It never
 // changes an evidence stage or assigns severity to an unobserved scenario.
 export const impactScale=[
-  ['Limited','A documented effect confined to a task or evaluation, without established external loss.'],
-  ['Moderate','A bounded disclosure, an unauthorized change, or an interruption to an internal service.'],
-  ['High','Privileged or cross-system access, public dissemination, widespread exposure or substantial charges.'],
-  ['Critical','A major service outage, permanent loss of essential data or severe physical harm.']
+  ['Limited','The effect was limited to a task or evaluation. Investigators found no evidence of harm outside it.'],
+  ['Moderate','Examples include a limited disclosure of private data, an unauthorized change or an interruption to an internal service.'],
+  ['High','Examples include unauthorized access to an administrator account or a second system, widespread exposure of private data, or substantial charges.'],
+  ['Critical','The incident caused a major outage, permanent loss of essential data or severe physical harm.']
 ];
 export function impact(t){
   const event=t.history.filter(e=>e.stage==='Observed'&&e.impact)
@@ -78,8 +78,8 @@ export function impact(t){
   if(level)return {level,label:impactScale[level-1][0],reason:event.impact.reason,event};
   const observed=t.status==='Observed';
   return {level:null,label:observed?'Unknown':'No field outcome',
-    reason:observed?'The report establishes the activity but does not establish its consequences.':
-    'No confirmed outcome in a real system is recorded for this entry. The tracker does not score hypothetical damage.'};
+    reason:observed?'Investigators confirmed what happened but could not determine the consequences.':
+    'We found no confirmed outcome in a real system. We only score documented harm.'};
 }
 export function byImpact(a,b,lowFirst=false){
   const x=impact(a).level,y=impact(b).level;

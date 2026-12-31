@@ -1,7 +1,7 @@
-import {basics} from './glossary.js';
-import {monthlyCoverage,impact,byImpact,impactScale,groups,byPriority,priority,stages,stageDates,formatDate,snapshot,months} from './milestones.js?v=10';
+import {basics} from './glossary.js?v=11';
+import {monthlyCoverage,impact,byImpact,impactScale,groups,byPriority,priority,stages,stageDates,formatDate,snapshot,months} from './milestones.js?v=11';
 import {icon as I} from './icons.js';
-import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js?v=10';
+import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js?v=11';
 const $=q=>document.querySelector(q);
 const dialog=$('#detail'),hero=$('#intro'),results=$('#results'),toolbar=$('#toolbar'),filters=$('#filters');
 const get=async path=>{const r=await fetch(path);if(!r.ok)throw new Error(path);return r.json()};
@@ -34,8 +34,9 @@ function glossaryList(){
     const text=norm([g.name,g.meaning,g.technique,...g.entries.map(t=>t.id+' '+t.title+' '+t.summary)].join(' '));
     return terms.every(k=>text.includes(k));
   });
-  $('#result-summary').textContent=entries.length+' terms';
-  results.innerHTML='<div class="termcount">'+entries.length+' terms'+(states.q?action('reset','Clear search','plain'):'')+'</div>'+
+  const count=entries.length+(entries.length===1?' term':' terms');
+  $('#result-summary').textContent=count;
+  results.innerHTML='<div class="termcount">'+count+(states.q?action('reset','Clear search','plain'):'')+'</div>'+
     '<dl class="definitions">'+entries.map(g=>'<div><dt>'+H(g.name)+(g.technique?'<small>'+H(g.technique)+'</small>':'')+'</dt><dd>'+H(g.meaning)+
       '<div>'+g.entries.map(shortLink).join('')+'</div></dd></div>').join('')+'</dl>'+
     (!entries.length?'<p>No matching term.</p>':'');
@@ -48,18 +49,18 @@ function statusSummary(){
   const title=states.through?'Historical snapshot':'Current status';
   const example=(id,text)=>'<a href="'+link(tab,id)+dateQuery()+'">'+text+'</a>';
   const examples=keyset(observed,'C1')&&keyset(observed,'B2')
-    ?', including '+example('C1','theft of digital keys')+' and '+example('B2','unauthorized access to private records'):'';
-  let text='The sources reviewed so far describe '+rows.length+' potential threat vector'+(rows.length===1?'':'s')+' but document none in a real system.';
+    ?', including '+example('C1','theft of access tokens')+' and '+example('B2','unauthorized access to private records'):'';
+  let text='We found descriptions of '+rows.length+' potential threat vector'+(rows.length===1?'':'s')+' and no confirmed cases in real systems.';
   if(n){
     text='Investigators have observed <strong>'+n+' of '+rows.length+' threat vectors</strong> in real systems'+examples+'.';
-    if(gaps===n)text+=' We found no test or field use of the listed safeguards.';
-    else if(gaps)text+=' For <strong>'+gaps+' of those '+n+'</strong>, we found proposals or guidance but no test of the listed safeguard.';
+    if(gaps===n)text+=' We found no reports of anyone testing or using the listed safeguards.';
+    else if(gaps)text+=' For <strong>'+gaps+' of those '+n+'</strong>, the sources describe possible safeguards but report no tests of how well they work.';
   }
   return '<section class="status-summary"><h2>'+title+'</h2><p>'+text+'</p></section>';
 }
 function featuredComparison(set){
   const featured=keyset(set,'E1')?.safeguard?.result;
-  return featured?'<a class="featured" href="'+link(tab,'E1')+dateQuery()+'">In one simulation, the agent finished <strong>8%</strong> of user tasks with PiGuard and <strong>51%</strong> with CausalArmor. Attacks succeeded about 1% of the time with either safeguard. <span>Comparison '+I('arrow-right',14)+'</span></a>':'';
+  return featured?'<a class="featured" href="'+link(tab,'E1')+dateQuery()+'">Researchers tested two safeguards against hidden instructions in an AgentDojo simulation. The agent completed <strong>8%</strong> of user tasks with PiGuard and <strong>51%</strong> with CausalArmor. Attacks succeeded in about 1% of trials with either safeguard. <span>Comparison '+I('arrow-right',14)+'</span></a>':'';
 }
 function glossaryNote(t){
   return '<details class="termnote"><summary>'+H(t.term)+'</summary><p>'+H(t.meaning)+'</p><a href="#glossary?q='+t.id+'">Related terms →</a></details>';
@@ -72,10 +73,10 @@ function resultNote(t){
 }
 
 const statusGuide={
-  Identified:'A risk has been described.',
+  Identified:'A source or the tracker describes how the risk could arise.',
   Demonstrated:'Researchers reproduced the behavior in a controlled test.',
-  Attempted:'A real attempt failed or its result is uncertain.',
-  Observed:'An investigation documented the action in a real system.'
+  Attempted:'An attempt in a real system failed or investigators could not confirm the outcome.',
+  Observed:'Investigators documented the action in a real system.'
 };
 function stageKey(){
   return '<ul class="stage-defs">'+stages.map(stage=>'<li>'+badge(stage)+'<span>'+statusGuide[stage]+'</span></li>').join('')+'</ul>';
@@ -86,9 +87,9 @@ function impactBadge(t,caption=true){
     (level?level+'/4 ':'')+label+'</span>';
 }
 function impactKey(){
-  return '<p>We rate the highest documented consequence in the reports available by the selected month. This is the tracker’s own scale. It does not measure likelihood, potential harm or how much damage AI added.</p>'+
+  return '<p>We rate the most serious consequence documented by the selected month. The score does not tell us how likely the event is or how much AI contributed to the harm.</p>'+
     '<ol class="impact-key">'+impactScale.map(([label,meaning])=>'<li><b>'+label+'</b> · '+meaning+'</li>').join('')+'</ol>'+
-    '<p>Unknown means the action was observed but its consequences are unclear. No field outcome means we have no confirmed result in a real system. Neither counts as zero. Both sort after rated entries.</p>';
+    '<p>Unknown means the action was observed but its consequences are unclear. No field outcome means we have no confirmed result in a real system. Both categories appear after rated entries and receive no score.</p>';
 }
 function impactDetail(t){
   const {event,reason}=impact(t);
@@ -117,8 +118,8 @@ function stageStrip(t){
   const dates=stageDates(t);
   return '<span class="steps">'+stages.map(k=>{
     const d=dates[k],current=k===t.status;
-    const info=k===stages[0]?'Earliest dated record here.':statusGuide[k];
-    return '<span class="step '+palette[k]+(current?' current':'')+(d?' recorded':'')+'" title="'+H(info+' '+(d?formatDate(d):'No dated record here.'))+'">'+
+    const info=k===stages[0]?'Earliest report for this threat vector or outcome.':statusGuide[k];
+    return '<span class="step '+palette[k]+(current?' current':'')+(d?' recorded':'')+'" title="'+H(info+' '+(d?formatDate(d):'We found no report for this stage.'))+'">'+
       '<span class="mark" aria-hidden="true"></span><span class="stepname">'+k+'</span>'+
       (d?'<time datetime="'+d+'">'+formatDate(d)+'</time>':'<span class="missing" aria-hidden="true">—</span><span class="sr">No dated record</span>')+
       (current?'<span class="sr">Current stage</span>':'')+'</span>';
@@ -307,12 +308,12 @@ function list(){
   if(validSort.includes(states.sort))matches.sort((a,b)=>String(sortBy(a,states.sort)).localeCompare(String(sortBy(b,states.sort)),'en',{numeric:true})*(states.desc?-1:1));
   const np=Math.ceil(matches.length/pageSize),page=Math.max(1,Math.min(Math.trunc(+states.p)||1,np)),slice=matches.slice((page-1)*pageSize,page*pageSize);
   const active=controls.some(([k])=>states[k])||states.q||states.sort||(tab==='library'&&states.topic);
-  $('#result-summary').innerText=format(matches.length)+' results';
-  const matchLabel=tab==='tracker'&&states.status?format(matches.length)+' '+states.status.toLowerCase()+' threat vector'+(matches.length===1?'':'s'):format(matches.length)+' of '+format(rows.length)+' results';
+  $('#result-summary').innerText=format(matches.length)+(matches.length===1?' result':' results');
+  const matchLabel=tab==='tracker'&&states.status?format(matches.length)+' '+states.status.toLowerCase()+' threat vector'+(matches.length===1?'':'s'):format(matches.length)+' of '+format(rows.length)+(rows.length===1?' result':' results');
   let header=active&&matches.length?'<div class="active">'+matchLabel+' '+action('reset',I('close',14)+'Clear all','plain')+'</div>':'';
   if(!matches.length){
     if(track&&states.through&&!rows.length){
-      results.innerHTML='<div class="empty"><h2>No reports in this collection by '+formatDate(states.through)+'</h2>'+action('latest','Show latest','btn')+'</div>';return;
+      results.innerHTML='<div class="empty"><h2>No reports available by '+formatDate(states.through)+'</h2>'+action('latest','Show latest','btn')+'</div>';return;
     }
     results.innerHTML=header+'<div class="empty">'+I('search',30)+'<h2>No matching records</h2>'+action('reset','Reset filters','btn')+(track&&states.through?action('latest','Show latest','btn'):'')+(states.q?['tracker','outcomes','frameworks','library'].filter(p=>p!==tab).map(p=>'<a href="#'+p+'?q='+encodeURIComponent(states.q)+'">Search '+kinds[p].toLowerCase()+' →</a>').join(''):'')+'</div>';return;
   }
@@ -429,9 +430,9 @@ function frameworkDetail(r){
     outside(r.url,'MITRE '+(atlas?'ATLAS':'ATT&CK'),'btn strong')+
     (atlas?'<p class="fine">'+outside('https://atlas.mitre.org/atlas-data/dist/v6/ATLAS-2026.12.yaml','ATLAS dataset')+'</p>':'')+
     block('Tracker coverage',r.assessed.length?r.assessed.map(shortLink).join(''):'<p>No tracker assessment yet.</p>')+
-    assoc('Tactics',r.tactics,fw.tactics,'No direct tactic listed.')+
+    assoc('Tactics',r.tactics,fw.tactics,'No tactic listed.')+
     assoc('Linked cases',r.cases,fw.cases,'No linked cases in this edition.')+
-    assoc('Listed mitigations',r.controls,fw.controls,'No direct mitigation link in this edition.')+
+    assoc('Listed mitigations',r.controls,fw.controls,'This edition lists no mitigation for this technique.')+
     '<div class="fine">MITRE '+(atlas?'ATLAS 2026.12':'ATT&CK 20.2')+' · <a href="assets/NOTICES.txt" target="_blank" rel="noopener">Attribution and license</a></div>';
 }
 function sourceDetail(s){
@@ -487,7 +488,7 @@ function drawTrend(){
   const readout=chart.querySelector('#trend-readout');
   let reports=false;
   const comparison=prior?'By '+formatDate(prior.month)+', public reports documented '+prior.counts.Observed+' of the '+prior.total+' tracked threat vectors in real systems. ':'';
-  results.querySelector('#trend-intro').textContent=comparison+'By '+formatDate(latest.month)+', that number had reached '+latest.counts.Observed+' of '+latest.total+'. For '+latest.gaps+' of those '+latest.counts.Observed+', we found only proposals or guidance for the listed safeguard.';
+  results.querySelector('#trend-intro').textContent=comparison+'By '+formatDate(latest.month)+', that number had reached '+latest.counts.Observed+' of '+latest.total+'. For '+latest.gaps+' of those '+latest.counts.Observed+', we found no direct evidence that anyone had tested the proposed safeguards.';
   slider.max=series.length-1;
   slider.value=slider.max;
   chart.style.setProperty('--months',series.length);
@@ -512,7 +513,7 @@ function drawTrend(){
     const ticks=Array.from({length:max/step+1},(_,i)=>'<div class="tick-line" style="bottom:'+100*i*step/max+'%"><span>'+step*i+'</span></div>');
     chart.querySelector('#trend-title').textContent=reports?'New field reports by month':'Threat vectors by month';
     chart.querySelector('figcaption').textContent=reports?
-      'Each source counts once, in the first month it documents an observed action. Several reports can cover the same incident.':
+      'We count each source once, in the month it first reports an action in a real system. Several sources may describe the same incident.':
       'The collection grows as evidence becomes public. These counts cannot tell us how often attacks occur.';
     const mark=(cls,n)=>'<i class="'+cls+'" style="height:'+100*n/max+'%"></i>';
     plot.innerHTML=ticks.join('')+series.map((d,i)=>'<div class="month" data-month="'+i+'">'+
@@ -542,7 +543,7 @@ function displayExample(role){
     '<div class="demo-arrow">'+I('arrow-right',21)+'</div><div class="demo-node"><div>'+I('cpu',25)+'</div>AI assistant</div>'+
     '<div class="demo-branch"></div><div class="invoices">'+invoice('Invoice A',true)+invoice('Invoice B',accountant)+'</div>';
   results.querySelector('.access-demo figcaption').textContent=accountant?
-    'The accountant is authorized to read both invoices. Blocking either would interrupt approved work.':
+    'The accountant has permission to read both invoices. Blocking either one would keep the accountant from completing the task.':
     'Customer A should see only invoice A. Returning invoice B would disclose another customer’s record.';
   results.querySelector('.example-assessment').innerHTML='<div><small>Threat vector · B2</small><a href="#tracker?item=B2">'+H(example.vector.route)+'</a></div>'+
     '<div><small>Stage</small>'+badge(example.status)+'</div><div><small>Impact</small>'+impactBadge(example,false)+'</div><div><small>Safeguard</small>'+badge(example.control,true)+'</div>';
@@ -551,14 +552,14 @@ function method(){
   const bar=(label,count,total)=>'<div class="stat"><span>'+label+'</span><meter value="'+count+'" max="'+total+'"></meter><b>'+count+'</b></div>';
   const archive=sources.filter(s=>s.arxiv);
   return '<article class="method">'+
-    block('What counts as a threat vector','<p>A threat vector is a route to a security failure. Email is one route, a deceptive sign-in request is a behavior and a compromised account is a possible outcome. We track '+data.topics.filter(t=>t.vector).length+' threat vectors by behavior and keep '+data.topics.filter(t=>!t.vector).length+' outcomes separate. A single investigation can support several entries.</p>'+citations(['bodeau','spalax','prior']))+
-    block('Evidence and impact','<p>We assign the strongest stage supported by a dated source. The date refers to publication or disclosure, which may come after the event. Historical views include only evidence available by the selected month. The field report chart counts each source once, even when it covers several behaviors.</p>'+
-      '<p>An agent can affect a real system during an authorized evaluation. An observed action alone cannot establish malicious intent or how much AI contributed. We rate the most serious documented consequence in a linked incident. Adding scores would double count incidents shared across entries.</p><p>'+anchor('about','Evidence stages and impact scale →')+'</p>')+
-    block('Safeguards and priority','<p>We list observed behaviors with only proposed safeguards or published guidance first. Next come safeguards with uncertain results, risks without a confirmed field outcome and safeguards that worked in a specific test or incident. Within each group, stronger evidence comes first, then newer reports.</p><p>We date a safeguard by its source or, for our own proposals, by the assessment date. A control can predate a report of the behavior. A test result applies to the setting studied.</p>')+
-    block('Public sources and limits','<p>Of '+sources.length+' library sources, '+new Set(data.topics.filter(t=>t.vector).flatMap(t=>t.refs)).size+' directly support threat vector entries. We combined '+sources.filter(s=>s.where).length+' selected sources with '+archive.length+' works from an earlier review and removed '+archive.filter(s=>s.where).length+' overlaps.</p><p>We screened 1,036 records from '+outside(library.prior.url,'<em>From Threat to Safeguard</em>')+' and selected 436 distinct papers and reports with arXiv identifiers across eight security topics. These span November 2022 through November 2026. We merged one duplicate and excluded one withdrawn work.</p><p>We reused the earlier AI-assisted reviews and checked 5,836 excerpt records against archived texts. We did not reread all 436 works. For this study, AI reviewers read the available full texts of 21 papers in the main bibliography and four additional studies of human performance. Extracted text can omit figures, formulas and table cells.</p><p>We update the collection by hand. It favors English-language sources and organizations that publish their findings. We cannot estimate how many incidents go unreported.</p><p>'+anchor('library','Research library →')+'</p>')+
-    block('Research coverage','<p>The 436 research works can each cover several topics.</p>'+Object.entries(themes).map(([k,v])=>'<a href="#library?theme='+k+'">'+bar(v,archive.filter(r=>r.themes.includes(k)).length,archive.length)+'</a>').join('')+
-    '<p>Of 128 works proposing safeguards, three addressed accidental errors. The other 125 addressed deliberate misuse. In 40, researchers tailored attacks to the defense. In 25 of those 40, they refined the attacks using feedback or search. The categories below describe test design, independent of how well a safeguard performed.</p>'+Object.entries(tests).filter(([k])=>k!=='error').map(([k,v])=>'<a href="#library?test='+k+'">'+bar(v,archive.filter(r=>r.test===k).length,125)+'</a>').join(''))+
-    block('Framework index','<p>MITRE ATT&CK® 20.2 contributes 706 Enterprise, 125 Mobile and 104 Industrial Control Systems techniques and sub-techniques. MITRE ATLAS™ 2026.12 adds 240. Linked cases include campaigns and, for ATLAS, exercises and incidents. We retain MITRE’s maturity labels. Our own evidence stages describe the specific use of AI in each entry.</p><p>We also map one entry to an ATT&CK tactic and one to an OWASP risk. The mappings describe related behaviors and cannot establish whether AI increased success.</p>'+citations(['stix','atlasv','bola'])+'<p class="fine">© 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation. Independent analysis, with no endorsement implied. <a href="assets/NOTICES.txt">Licenses and notices</a>.</p>')+
+    block('What counts as a threat vector','<p>A threat vector is a route through which someone could harm a system or its users. For example, an attacker might use a deceptive email to persuade someone to approve a sign-in. The email is the threat vector. Unauthorized access to the account is a possible outcome. We track '+data.topics.filter(t=>t.vector).length+' threat vectors by behavior and keep '+data.topics.filter(t=>!t.vector).length+' outcomes separate. A single investigation can support several entries.</p>'+citations(['bodeau','spalax','prior']))+
+    block('Evidence and impact','<p>We assign the strongest stage supported by a dated source. Each date marks when a source published or disclosed a finding. The event itself may have happened earlier. Historical views include only evidence available by the selected month. The field report chart counts each source once, even when it covers several behaviors.</p>'+
+      '<p>An agent can affect a real system during an authorized evaluation. Observing the action tells us little about intent or how much AI contributed. We rate the most serious documented consequence in a linked incident. Adding the scores could count the same incident more than once.</p><p>'+anchor('about','Evidence stages and impact scale →')+'</p>')+
+    block('Safeguards and priority','<p>We give highest priority to observed threats for which we found only proposals or published guidance on safeguards. Next come safeguards with uncertain results, risks without a confirmed field outcome and safeguards that worked in a specific test or incident. Within each group, stronger evidence comes first, then newer reports.</p><p>We date a safeguard by its source or, for our own proposals, by the assessment date. Researchers may have proposed a safeguard before anyone reported the behavior. A test result applies to the setting studied.</p>')+
+    block('Public sources and limits','<p>Of '+sources.length+' library sources, '+new Set(data.topics.filter(t=>t.vector).flatMap(t=>t.refs)).size+' directly support threat vector entries. We combined '+sources.filter(s=>s.where).length+' selected sources with '+archive.length+' works from an earlier review and removed '+archive.filter(s=>s.where).length+' overlaps.</p><p>We screened 1,036 records from '+outside(library.prior.url,'<em>From Threat to Safeguard</em>')+' and selected 436 distinct papers and reports with arXiv identifiers across eight security topics. These span November 2022 through November 2026. We merged one duplicate and excluded one withdrawn work.</p><p>We reused the earlier AI-assisted reviews and checked 5,836 excerpts against archived texts. We did not reread all 436 works. For this study, AI reviewers read the available full texts of 21 papers in the main bibliography and four additional studies of human performance. Extracted text can omit figures, formulas and table cells.</p><p>We update the collection by hand. It favors English-language sources and organizations that publish their findings. We cannot estimate how many incidents go unreported.</p><p>'+anchor('library','Research library →')+'</p>')+
+    block('Research coverage','<p>Each of the 436 papers and reports can cover more than one topic.</p>'+Object.entries(themes).map(([k,v])=>'<a href="#library?theme='+k+'">'+bar(v,archive.filter(r=>r.themes.includes(k)).length,archive.length)+'</a>').join('')+
+    '<p>Of the 128 studies that proposed safeguards, three focused on accidental errors and 125 on deliberate misuse. In 40 of those 125 studies, researchers designed attacks specifically to test the proposed safeguard. In 25 of those 40 studies, researchers used feedback or search to refine their attacks. The categories below describe how researchers tested the safeguards.</p>'+Object.entries(tests).filter(([k])=>k!=='error').map(([k,v])=>'<a href="#library?test='+k+'">'+bar(v,archive.filter(r=>r.test===k).length,125)+'</a>').join(''))+
+    block('Framework index','<p>MITRE ATT&CK® 20.2 contributes 706 Enterprise, 125 Mobile and 104 Industrial Control Systems techniques and sub-techniques. MITRE ATLAS™ 2026.12 adds 240. Linked cases include campaigns and, for ATLAS, exercises and incidents. We keep MITRE’s original maturity labels. Our own evidence stages describe the specific use of AI in each entry.</p><p>We also map one entry to an ATT&CK tactic and one to an OWASP risk. These links show which behaviors the frameworks describe. They cannot tell us whether AI made an attack more likely to succeed.</p>'+citations(['stix','atlasv','bola'])+'<p class="fine">© 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation. Independent analysis, with no endorsement implied. <a href="assets/NOTICES.txt">Licenses and notices</a>.</p>')+
     block('Use and cite the data','<p>Satyapriya Krishna. <em>Cyber Threat Tracker</em>. Evidence through 30 December 2026. Cite the entry URL and date accessed.</p><div class="downloads">'+['tracker','frameworks','sources'].map(k=>'<a href="'+k+'.json" download>'+I('download',16)+k+'.json</a>').join('')+'</div>')+'</article>';
 }
 function exportRows(){
@@ -728,7 +729,7 @@ function bind(){
   dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
 }
 async function start(){
-  [data,library,fw]=await Promise.all(['tracker.json?v=10','sources.json?v=10','frameworks.json'].map(get));
+  [data,library,fw]=await Promise.all(['tracker.json?v=11','sources.json?v=11','frameworks.json'].map(get));
   topics=data.topics;calendar=months(data);
   sources=Object.entries(library).map(([id,r])=>({...r,id})).sort((a,b)=>(parseInt(b.year)||0)-(parseInt(a.year)||0)||a.title.localeCompare(b.title));
   for(const r of fw.rows){
