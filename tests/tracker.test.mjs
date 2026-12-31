@@ -324,3 +324,20 @@ test('glossary terms point to real entries',()=>{
     for(const id of ids.split(' '))assert.ok(topics.some(t=>t.id===id),id);
   }
 });
+
+test('a threat vector has a route and a potential consequence independent of stage and outcome', () => {
+  const vectors = topics.filter(t => t.id[0] !== 'F');
+  assert.equal(vectors.length, 18);
+  for (const t of vectors) {
+    required(t.vector, ['route', 'risk'], t.id);
+    assert.notEqual(t.vector.route, t.title);
+    assert.notEqual(t.vector.route, t.status);
+    assert.notEqual(t.vector.risk, t.finding);
+  }
+  assert.ok(topics.filter(t=>t.id[0]==='F').every(t=>!t.vector));
+  for (const date of months({topics, date:'2026-12-30'})) {
+    for (const t of snapshot({topics, date:'2026-12-30'},date)) {
+      assert.deepEqual(t.vector,topics.find(x=>x.id===t.id).vector);
+    }
+  }
+});

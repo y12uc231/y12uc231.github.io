@@ -20,11 +20,11 @@ export const tests={adaptive_strong:'Tailored with feedback or search',adaptive_
 export const palette={Observed:'field',Attempted:'attempt',Demonstrated:'lab',Identified:'identified','Field use':'field','Lab tested':'lab',Guidance:'blue',Proposed:'neutral',Realized:'field',Feasible:'identified',Exercise:'lab',Incident:'field',Campaign:'blue',Research:'neutral'};
 export const kinds={tracker:'Threat vectors',outcomes:'Outcomes',frameworks:'Framework index',library:'Research library',glossary:'Glossary',method:'Methodology',about:'About'};
 export const desc={
-  tracker:'This tracker connects real cyber incidents to lab studies of AI agents. It helps ML researchers see which defenses have worked and what to test next.',
+  tracker:'This tracker helps ML researchers follow cyber threat vectors involving AI agents. It shows the current stage of each vector and which safeguards have been tested.',
   frameworks:'Browse techniques across MITRE ATT&CK and ATLAS. Follow links to documented cases, relevant controls and tracker assessments.',
   library:'Search the papers, incident reports, policies and datasets behind the tracker. Open a source to find its original publication and related topics.',
   glossary:'Look up a security term, search in everyday language or enter a framework ID. Each explanation leads to an example in the tracker.',
-  about:'The Cyber Threat Tracker helps machine learning researchers understand how AI agents are involved in cybersecurity incidents, which defenses have been tested and what to study next.',
+  about:'The Cyber Threat Tracker shows the current stage of each cyber threat vector involving AI agents. It helps machine learning researchers connect incident reports with experiments and identify safeguards that still need testing.',
   method:'How the evidence is selected, what the labels mean, and where the record leaves questions open.'
 };
 export function escape(value) {

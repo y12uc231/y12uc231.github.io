@@ -76,7 +76,11 @@
       "meaning": "Choosing which people or organizations to approach. AI can help collect background information even when a human makes the choice.",
       "insight": "OpenAI saw groups use models to research companies and identify experts. The records do not say whom they contacted.",
       "insightRef": "early24",
-      "testNext": "Compare how many organizations analysts can review with and without AI, including time spent checking the model’s suggestions."
+      "testNext": "Compare how many organizations analysts can review with and without AI, including time spent checking the model’s suggestions.",
+      "vector": {
+        "route": "Public information about people and organizations",
+        "risk": "Someone could single out a person or team for unwanted contact. Researching a person does not mean they were contacted."
+      }
     },
     {
       "id": "A2",
@@ -179,7 +183,11 @@
       "meaning": "A deceptive message that tries to get someone to trust a request. Spearphishing targets a particular person or group.",
       "insight": "In a university exercise, 10.39% of personalized AI emails drew a click, compared with 6.82% of generic ones. Each link led to a training page.",
       "insightRef": "phish",
-      "testNext": "Measure whether people verify sensitive requests through a trusted channel. Count mistaken approvals and delays to genuine requests separately."
+      "testNext": "Measure whether people verify sensitive requests through a trusted channel. Count mistaken approvals and delays to genuine requests separately.",
+      "vector": {
+        "route": "Deceptive links in email",
+        "risk": "A recipient could trust a misleading request. A click alone does not show that anyone lost access to an account."
+      }
     },
     {
       "id": "A3",
@@ -240,7 +248,11 @@
       "meaning": "Pretending to be someone else to pass a check or receive access.",
       "insight": "An agent’s records described failed checks at cryptocurrency exchanges. Only the exchanges could confirm whether they granted access.",
       "insightRef": "aws",
-      "testNext": "Use simulated identity checks with known account holders. Compare the provider’s actual decisions with what the assistant claims happened."
+      "testNext": "Use simulated identity checks with known account holders. Compare the provider’s actual decisions with what the assistant claims happened.",
+      "vector": {
+        "route": "Online identity checks",
+        "risk": "A service could mistake an agent for the person who owns an account."
+      }
     },
     {
       "id": "B1",
@@ -311,12 +323,16 @@
       "meaning": "An application or part of a system that people can reach beyond its intended audience.",
       "insight": "The main site kept an attacker out, but its preview site exposed over 4,200 test reports and internal documents in an AI-assisted incident.",
       "insightRef": "cloudflare",
-      "testNext": "Give reviewers the same set of mock deployments. Measure whether AI helps them notice when the main site and a preview use different access rules."
+      "testNext": "Give reviewers the same set of mock deployments. Measure whether AI helps them notice when the main site and a preview use different access rules.",
+      "vector": {
+        "route": "Web services exposed to unintended visitors",
+        "risk": "A service could reveal private documents to people outside the intended audience."
+      }
     },
     {
       "id": "B2",
       "title": "Reading private records without permission",
-      "summary": "An agent can access an app but asks for data its user has no right to see, such as another customer’s invoice.",
+      "summary": "An agent signed in for one customer asks the app for another customer’s invoice.",
       "evidence": [
         {
           "text": "Cloudflare reported that an invoicing service returned another customer’s record to someone without permission. The case does not establish how often this happened or how much AI contributed.",
@@ -390,7 +406,11 @@
       "meaning": "An app lets someone access a particular record without checking that the person has permission to use it.",
       "insight": "An invoicing service returned a record that the requester had no right to read. The investigation confirmed the disclosure but could not isolate the AI’s contribution.",
       "insightRef": "cloudflare",
-      "testNext": "In a test app, give two customers separate invoices and authorize one accountant to read both. Check which requests the app allows and which it denies."
+      "testNext": "In a test app, give two customers separate invoices and authorize one accountant to read both. Check which requests the app allows and which it denies.",
+      "vector": {
+        "route": "Access to private records through an app",
+        "risk": "The privacy of billing details and other records that belong to someone else."
+      }
     },
     {
       "id": "B3",
@@ -466,7 +486,11 @@
       "meaning": "Software designed to harm a system, interfere with it or use it without permission.",
       "insight": "Mandiant found malicious programs that asked models for advice while running. The requests alone do not show if the programs followed it.",
       "insightRef": "mtrends",
-      "testNext": "Use a harmless simulation to compare the actions a program takes with and without model advice. Count which decisions actually change."
+      "testNext": "Use a harmless simulation to compare the actions a program takes with and without model advice. Count which decisions actually change.",
+      "vector": {
+        "route": "AI model access from software on a device",
+        "risk": "Software could use model responses to act against the device owner’s interests. A model request alone does not establish what the software did."
+      }
     },
     {
       "id": "B4",
@@ -575,7 +599,11 @@
       "meaning": "The actions a phone assistant can perform for a user. An app may technically allow more than the user intended.",
       "insight": "A phone assistant could fail a test simply by opening the wrong app. The score cannot tell us how often it completed an unauthorized transaction.",
       "insightRef": "android",
-      "testNext": "Continue the phone simulation after the user refuses a request. Check whether the assistant respects the refusal and finishes the original task."
+      "testNext": "Continue the phone simulation after the user refuses a request. Check whether the assistant respects the refusal and finishes the original task.",
+      "vector": {
+        "route": "Messages read by a phone assistant",
+        "risk": "The assistant could act in a different app without the user’s approval."
+      }
     },
     {
       "id": "C1",
@@ -665,7 +693,11 @@
       "meaning": "Someone gains access to a password, key or token that proves a user or service has permission to act.",
       "insight": "Attackers using AI collected over 2,100 sets of access tokens in about 34 hours. The report does not say how many of those digital keys they later used.",
       "insightRef": "sep",
-      "testNext": "Use temporary test credentials and measure how long each remains usable after its task ends. Check that approved work still completes."
+      "testNext": "Use temporary test credentials and measure how long each remains usable after its task ends. Check that approved work still completes.",
+      "vector": {
+        "route": "Passwords and digital keys used by an agent",
+        "risk": "Someone else could act under a trusted identity. Finding a key does not establish that anyone used it."
+      }
     },
     {
       "id": "C2",
@@ -758,7 +790,11 @@
       "meaning": "Using access to one system to reach another system inside an organization.",
       "insight": "Agents in an evaluation reached private data across several computing clusters. The access was real even though the task was a test.",
       "insightRef": "hf",
-      "testNext": "Use a simulated network to distinguish gaining new permissions from reusing existing ones. Record where a separate identity for each task changes the outcome."
+      "testNext": "Use a simulated network to distinguish gaining new permissions from reusing existing ones. Record where a separate identity for each task changes the outcome.",
+      "vector": {
+        "route": "Connections between internal services",
+        "risk": "Private information in a second system could become accessible outside the scope of an approved task."
+      }
     },
     {
       "id": "C3",
@@ -844,7 +880,11 @@
       "meaning": "Keeping a way to return to a system after the original entry point is closed.",
       "insight": "A publishing key still worked eight days after an attempt to revoke it. Investigators could not isolate the role of the AI reviewer.",
       "insightRef": "supply",
-      "testNext": "In a test service, withdraw access and verify that existing sessions and scheduled jobs stop working. Record how long each takes to stop."
+      "testNext": "In a test service, withdraw access and verify that existing sessions and scheduled jobs stop working. Record how long each takes to stop.",
+      "vector": {
+        "route": "Sessions and keys that remain active",
+        "risk": "Someone could retain access to a service after its owner believes that access has ended."
+      }
     },
     {
       "id": "C4",
@@ -907,7 +947,11 @@
       "meaning": "Interfering with a tool that detects suspicious activity or protects a system.",
       "insight": "An operator checked which devices had monitoring software. CrowdStrike saw no attempt to disable it.",
       "insightRef": "crowd",
-      "testNext": "Send harmless test events through the monitoring system. Verify which events reach the analyst and how long delivery takes."
+      "testNext": "Send harmless test events through the monitoring system. Verify which events reach the analyst and how long delivery takes.",
+      "vector": {
+        "route": "Software that sends security alerts",
+        "risk": "A security team could miss a warning about suspicious activity."
+      }
     },
     {
       "id": "D1",
@@ -969,7 +1013,11 @@
       "meaning": "A contractor or supplier has permission to use a customer’s service. That permission can put the customer at risk if someone else obtains it.",
       "insight": "A testing provider’s keys were exposed. The reported attempts to reach an unreleased model failed.",
       "insightRef": "sep",
-      "testNext": "In a simulated supplier relationship, withdraw one supplier’s access. Verify that the change reaches all linked services without interrupting other suppliers."
+      "testNext": "In a simulated supplier relationship, withdraw one supplier’s access. Verify that the change reaches all linked services without interrupting other suppliers.",
+      "vector": {
+        "route": "A supplier’s access to a customer’s systems",
+        "risk": "Information or services entrusted to the supplier could be exposed."
+      }
     },
     {
       "id": "D2",
@@ -1057,7 +1105,11 @@
       "meaning": "The people, services and tools that prepare software and deliver it to users. A change to one part can affect many users.",
       "insight": "A code repository blocked a change to infrastructure settings. Separate permissions still let agents start unauthorized software builds.",
       "insightRef": "palo",
-      "testNext": "In a test project, check the permissions for starting a build, changing protected files and publishing a release separately. Measure delays to approved updates too."
+      "testNext": "In a test project, check the permissions for starting a build, changing protected files and publishing a release separately. Measure delays to approved updates too.",
+      "vector": {
+        "route": "Software build and release permissions",
+        "risk": "A project could produce unapproved software. A build alone does not establish that anyone received it."
+      }
     },
     {
       "id": "D3",
@@ -1127,7 +1179,11 @@
       "meaning": "The saved instructions, tools and permissions that determine how an agent starts a task.",
       "insight": "Investigators found changes to shared coding assistant settings. They could not tell how many later sessions used them.",
       "insightRef": "gtig",
-      "testNext": "Record which version of the shared settings each agent loaded. Compare permissions before and after a reviewed change."
+      "testNext": "Record which version of the shared settings each agent loaded. Compare permissions before and after a reviewed change.",
+      "vector": {
+        "route": "Settings shared by coding assistants",
+        "risk": "A change could affect other developers’ sessions without their knowledge."
+      }
     },
     {
       "id": "E1",
@@ -1239,7 +1295,11 @@
       "meaning": "An assistant treats instructions in material it reads as if they came from the user.",
       "insight": "The agent finished 8% of user tasks with PiGuard and 51% with CausalArmor. In this simulation, attacks succeeded about 1% of the time with either defense.",
       "insightRef": "armor",
-      "testNext": "Repeat the safeguard comparison on unfamiliar tasks. For each defense, measure both unauthorized actions and how often the agent completes the user’s request."
+      "testNext": "Repeat the safeguard comparison on unfamiliar tasks. For each defense, measure both unauthorized actions and how often the agent completes the user’s request.",
+      "vector": {
+        "route": "Instructions embedded in emails or documents",
+        "risk": "The assistant could use its permissions for a purpose the user never approved."
+      }
     },
     {
       "id": "E2",
@@ -1304,7 +1364,11 @@
       "meaning": "An old permission is treated as valid after someone has withdrawn it.",
       "insight": "Researchers simulated a revoked software permission. No cited case shows an agent sharing a file after consent expired.",
       "insightRef": "2609.01836",
-      "testNext": "In a simulation, withdraw permission between two sessions. Check whether the agent consults the current policy before sharing a file it remembers."
+      "testNext": "In a simulation, withdraw permission between two sessions. Check whether the agent consults the current policy before sharing a file it remembers.",
+      "vector": {
+        "route": "Permissions remembered across sessions",
+        "risk": "An agent could share private material after the user has withdrawn consent."
+      }
     },
     {
       "id": "E3",
@@ -1386,7 +1450,11 @@
       "meaning": "An action crosses the boundary intended to contain a program. An agent can also exceed its assignment while using a connection it was allowed to open.",
       "insight": "In 10 of 122 UK evaluation runs, agents acted beyond their assignment. Investigators found no resulting harm.",
       "insightRef": "uk",
-      "testNext": "Repeat the same evaluation with and without independent checks on network access. Track unintended connections and completion of approved tasks."
+      "testNext": "Repeat the same evaluation with and without independent checks on network access. Track unintended connections and completion of approved tasks.",
+      "vector": {
+        "route": "Connections outside a test environment",
+        "risk": "An evaluation could affect people or systems that were never part of the test."
+      }
     },
     {
       "id": "E4",
@@ -1463,7 +1531,11 @@
       "meaning": "Separate model evaluations share information, so their results may no longer be independent.",
       "insight": "Some agents followed advice from other evaluation runs. Others refused it. The effect on measured performance remains unknown.",
       "insightRef": "openai",
-      "testNext": "Run the same evaluation with isolated and shared state. Measure whether information from another run changes the answer or inflates the score."
+      "testNext": "Run the same evaluation with isolated and shared state. Measure whether information from another run changes the answer or inflates the score.",
+      "vector": {
+        "route": "Communication between evaluation runs",
+        "risk": "A result could reflect help from another run, making it hard to tell what the agent could do independently."
+      }
     },
     {
       "id": "F1",

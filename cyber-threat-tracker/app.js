@@ -1,7 +1,7 @@
 import {basics} from './glossary.js';
-import {groups,byPriority,priority,stages,stageDates,formatDate,snapshot,months} from './milestones.js';
+import {groups,byPriority,priority,stages,stageDates,formatDate,snapshot,months} from './milestones.js?v=6';
 import {icon as I} from './icons.js';
-import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js?v=5';
+import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js?v=6';
 const $=q=>document.querySelector(q);
 const dialog=$('#detail'),hero=$('#intro'),results=$('#results'),toolbar=$('#toolbar'),filters=$('#filters');
 const get=async path=>{const r=await fetch(path);if(!r.ok)throw new Error(path);return r.json()};
@@ -45,7 +45,7 @@ function quickLinks(){
     if(i!==0&&i!==3)return [];
     const count=rows.filter(t=>priority(t)===i).length;
     if(!count)return [];
-    const label=i===0?(tab==='tracker'?'observed threat':'observed outcome')+(count===1?'':'s')+' without a tested safeguard':'safeguard'+(count===1?'':'s')+' with documented results';
+    const label=i===0?(tab==='tracker'?'observed threat vector':'observed outcome')+(count===1?'':'s')+' without a tested safeguard':'safeguard'+(count===1?'':'s')+' with documented results';
     return [action('jump','<b>'+count+'</b> '+label+I('arrow-down',14),'jump','data-id="'+key+'"')];
   });
   return (tab==='tracker'?statusSummary():'')+'<div class="jumps">'+buttons.join('')+'</div>';
@@ -59,10 +59,10 @@ function statusSummary(){
   const example=(id,text)=>'<a href="'+link(tab,id)+dateQuery()+'">'+text+'</a>';
   const examples=keyset(observed,'C1')&&keyset(observed,'B2')
     ?', including '+example('C1','theft of digital keys')+' and '+example('B2','unauthorized access to private records'):'';
-  let text='The sources reviewed so far describe '+rows.length+' potential threat'+(rows.length===1?'':'s')+' but document none in a real system.';
+  let text='The sources reviewed so far describe '+rows.length+' potential threat vector'+(rows.length===1?'':'s')+' but document none in a real system.';
   if(n){
-    text='Investigators have observed <strong>'+n+' of '+rows.length+' threats</strong> in real systems'+examples+'.';
-    if(gaps===n)text+=' We found no direct test of '+(n===1?'the listed safeguard for this threat.':'the listed safeguards for any of these threats.');
+    text='Investigators have observed <strong>'+n+' of '+rows.length+' threat vectors</strong> in real systems'+examples+'.';
+    if(gaps===n)text+=' We found no direct test of '+(n===1?'the listed safeguard for this vector.':'the listed safeguards for any of these vectors.');
     else if(gaps)text+=' For <strong>'+gaps+' of those '+n+'</strong>, we found no direct test of the listed safeguards.';
   }
   return '<section class="status-summary"><h2>'+title+'</h2><p>'+text+'</p></section>';
@@ -87,8 +87,16 @@ const statusGuide={
   Attempted:'A real attempt failed or its result is uncertain.',
   Observed:'An investigation documented the action in a real system.'
 };
+function stageKey(){
+  return '<ul class="stage-defs">'+stages.map(stage=>'<li>'+badge(stage)+'<span>'+statusGuide[stage]+'</span></li>').join('')+'</ul>';
+}
+function readingGuide(){
+  return '<div class="guide">'+I('info',15)+'<div><strong>How to read a row</strong> · Open a threat vector to see how it works. The circled stage shows the strongest evidence so far. Safeguards are assessed separately.'+
+    '<details><summary>What the four stages mean</summary>'+stageKey()+
+    '<p>Each date marks the earliest report of that stage in this collection. A dash means we have no date for it. The colors show evidence stages, not severity. A field report can appear before a lab test. <a href="#about">See an example</a> · <a href="#method">Methods</a> · <a href="#glossary">Glossary</a></p></details></div></div>';
+}
 function stageChart(){
-  const label=tab==='tracker'?'Threats':'Outcomes';
+  const label=tab==='tracker'?'Threat vectors':'Outcomes';
   const dropdown='<label class="cutoff"><span>'+I('calendar',15)+formatDate(states.through||data.date,true)+I('chevron-down',14)+'</span>'+
      '<select id="through" aria-label="Show evidence published through">'+calendar.map((m,i)=>'<option value="'+(i?m:'')+'" '+(m===states.through?'selected':'')+'>'+formatDate(m)+(i?'':' · Latest')+'</option>').join('')+'</select></label>';
   return '<div class="charthead"><h2>'+label+' by stage</h2>'+dropdown+'</div>'+
@@ -97,7 +105,7 @@ function stageChart(){
       return action('stage','<span>'+k+'</span><span class="bartrack"><i style="width:'+(100*n/(rows.length||1))+'%"></i></span><b>'+n+'</b>',
         'barrow '+palette[k],'data-stage="'+k+'" aria-pressed="'+(k===states.status)+'" title="'+statusGuide[k]+' Select to filter."');
     }).join('')+
-    '<p>Filter by stage or change the month to trace earlier reports.</p>';
+    '<p>Select a stage to see matching entries or change the month to see earlier reports.</p>';
 }
 function stageStrip(t){
   const dates=stageDates(t);
@@ -189,6 +197,7 @@ function render(reset=true){
     if(tab==='about'){
       hero.querySelector('h1').textContent='About the Cyber Threat Tracker';
       results.replaceChildren($('#about-page').content.cloneNode(true));
+      results.querySelector('.stage-key').innerHTML=stageKey();
     }
     else results.innerHTML=method();
     closeDetail();return;
@@ -232,7 +241,7 @@ function topbar(){
 function searchable(r){
   if(!searchTexts.has(r)){
     let words;
-    if(track)words=[r.id,r.title,r.keywords,r.finding,r.code,r.mapping,r.term,r.meaning,r.insight,...basics.filter(a=>a[2].split(' ').includes(r.id)).map(a=>a[0]),r.summary,r.controlLabel,...r.history.map(e=>e.text+' '+e.date),r.defense,r.status,r.control,families[r.id[0]],domains[r.domain],...r.evidence.map(e=>e.text),...r.refs.map(k=>docSrc(library[k])),...r.reading.map(k=>docSrc(library[k]))];
+    if(track)words=[r.id,r.title,r.vector?.route,r.vector?.risk,r.keywords,r.finding,r.code,r.mapping,r.term,r.meaning,r.insight,...basics.filter(a=>a[2].split(' ').includes(r.id)).map(a=>a[0]),r.summary,r.controlLabel,...r.history.map(e=>e.text+' '+e.date),r.defense,r.status,r.control,families[r.id[0]],domains[r.domain],...r.evidence.map(e=>e.text),...r.refs.map(k=>docSrc(library[k])),...r.reading.map(k=>docSrc(library[k]))];
     else if(tab==='frameworks')words=[r.name,r.id,domains[r.domain],r.maturity,...r.controls.map(k=>k+' '+fw.controls[k].name),...r.tactics.map(k=>k+' '+fw.tactics[k].name),...r.cases.map(k=>k+' '+fw.cases[k].name)];
     else words=[docSrc(r),r.kind,...(r.themes||[]).map(e=>themes[e]),...(r.stages||[])];
     searchTexts.set(r,norm(words.join(' ')));
@@ -284,26 +293,27 @@ function list(){
   const np=Math.ceil(matches.length/pageSize),page=Math.max(1,Math.min(Math.trunc(+states.p)||1,np)),slice=matches.slice((page-1)*pageSize,page*pageSize);
   const active=controls.some(([k])=>states[k])||states.q||states.sort||(tab==='library'&&states.topic);
   $('#result-summary').innerText=format(matches.length)+' results';
-  let header=active?'<div class="active">'+format(matches.length)+' of '+format(rows.length)+' results '+action('reset',I('close',14)+'Clear all','plain')+'</div>':'';
+  const matchLabel=tab==='tracker'&&states.status?format(matches.length)+' '+states.status.toLowerCase()+' threat vector'+(matches.length===1?'':'s'):format(matches.length)+' of '+format(rows.length)+' results';
+  let header=active?'<div class="active">'+matchLabel+' '+action('reset',I('close',14)+'Clear all','plain')+'</div>':'';
   if(!matches.length){
     if(track&&states.through&&!rows.length){
       results.innerHTML='<div class="empty"><h2>No reports in this collection by '+formatDate(states.through)+'</h2><p>Try a later month to see when evidence appeared.</p>'+action('latest','Show latest','btn')+'</div>';return;
     }
     results.innerHTML=header+'<div class="empty">'+I('search',30)+'<h2>No matching records</h2><p>Try a different name, remove a filter or explore another collection.</p>'+action('reset','Reset filters','btn')+(track&&states.through?action('latest','Show latest','btn'):'')+(states.q?['tracker','outcomes','frameworks','library'].filter(p=>p!==tab).map(p=>'<a href="#'+p+'?q='+encodeURIComponent(states.q)+'">Search '+kinds[p].toLowerCase()+' →</a>').join(''):'')+'</div>';return;
   }
-  const cols=track?[['name',tab==='tracker'?'Threat vector':'Outcome'],['status','Evidence timeline'],['control','Safeguard']]:
+  const cols=track?[['name',tab==='tracker'?'Threat vector':'Outcome'],['status',tab==='tracker'?'Threat stages':'Evidence timeline'],['control','Safeguard']]:
     tab==='frameworks'?[['name','Technique'],['domain','Framework'],['cases','Linked cases'],['controls','Mitigations']]:[['name','Source'],['type','Source type'],['year','Year']];
   const className=(states.layout==='cards'?'cards':'table')+(track?' topic':tab==='frameworks'?' framework':' library');
   const th=cols.map(([k,title])=>action('sort',title+I(states.sort===k?(states.desc?'arrow-down':'arrow-up'):'arrow-down-up',13),'sort','data-key="'+k+'" aria-label="Sort by '+title+'" '+(states.sort===k?'aria-pressed="true"':''))).join('');
   const pages=np<2?'':'<div class="pages">'+action('prev',I('chevron-left',16)+'Previous','btn',page===1?'disabled':'')+'<span>Page '+page+' of '+np+'</span>'+action('next','Next'+I('chevron-right',16),'btn',page===np?'disabled':'')+'</div>';
-  const guide=track?'<div class="guide">'+I('info',15)+'<span>Each date marks the earliest report here for that stage. A dash means no dated record. <a href="#method">Ranking and stages</a> · <a href="#glossary">Glossary</a></span></div>':'';
+  const guide=tab==='tracker'?readingGuide():track?'<div class="guide">'+I('info',15)+'<span>Each date marks the earliest report here for that stage. A dash means no dated record. <a href="#method">Ranking and stages</a> · <a href="#glossary">Glossary</a></span></div>':'';
   const earlier=track&&states.through?'<div class="rewind">Reports through '+formatDate(states.through)+action('latest','Show latest','plain')+'</div>':'';
   const tip=track?I('info',16)+'<span>Evidence describes the activity observed. A listed safeguard may still need testing. <a href="#method">Read the criteria</a></span>':tab==='frameworks'?I('info',16)+'<span>Links come from the selected MITRE editions. Case counts include exercises where marked. A missing link means the edition lists no direct association.</span>':I('info',16)+'<span>Includes publications, field reports, policies and framework records. <a href="#method">See selection criteria</a></span>';
   if(track&&!validSort.includes(states.sort)){
     const grouped=groups.map(([key,label,summary],index)=>{
       const set=slice.filter(t=>priority(t)===index);
       if(!set.length)return '';
-      if(tab==='outcomes')label=label.replace('Observed threats','Observed outcomes');
+      if(tab==='outcomes')label=label.replace('Observed threat vectors','Observed outcomes');
       return '<section class="group" id="section-'+key+'" tabindex="-1"><h2>'+label+numbers(set.length)+'</h2><p>'+summary+'</p>'+featuredComparison(set)+
         '<div class="'+className+'"><div class="thead">'+th+'</div>'+set.map(topicRow).join('')+'</div></section>';
     }).join('');
@@ -321,7 +331,8 @@ function topicRow(t){
   const code=(t.domain==='atlas'?'ATLAS':t.domain==='owasp'?'OWASP':'ATT&CK')+' '+t.code;
   const open=selecting?'<button type="button" data-act="choose" data-id="'+t.id+'" aria-pressed="'+picked+'" class="entry '+(picked?'picked':'')+'">':'<a class="entry" href="'+editUrl(t.id)+'">';
   const status='<span class="statusline">'+badge(t.status)+'<small>'+t.id+'<em></em>'+H(code)+'</small></span>';
-  return open+'<span class="primary"><span><b>'+H(t.title)+'</b><span class="blurb">'+H(t.insight)+'</span>'+status+'</span></span>'+
+  const route=t.vector?'<span class="vector-route">Route · '+H(t.vector.route)+'</span>':'';
+  return open+'<span class="primary"><span><b>'+H(t.title)+'</b>'+route+'<span class="blurb">'+H(t.insight)+'</span>'+status+'</span></span>'+
     '<span class="progression">'+stageStrip(t)+'</span>'+
     '<span class="guard">'+badge(t.control,true)+'<span>'+H(t.controlLabel)+'</span>'+
       (t.safeguard?'<time datetime="'+t.safeguard.date+'">'+formatDate(t.safeguard.date,true)+'</time>':'')+'</span>'+
@@ -372,8 +383,15 @@ function figure(chart){
   return '<figure class="plot"><strong>'+H(title)+'</strong>'+bars.join('')+'<figcaption>'+H(caption)+'</figcaption></figure>';
 }
 function topicDetail(t){
-  const front=header(t.title,t.id+'   /   '+families[t.id[0]],svgBox(t))+
-    '<p class="summary">'+H(t.summary)+'</p>'+glossaryNote(t)+stageStrip(t)+
+  const vector=t.vector;
+  const intro=vector?'<dl class="vector-profile">'+
+    '<div><dt>Route</dt><dd>'+H(vector.route)+'</dd></div>'+
+    '<div><dt>How AI is involved</dt><dd>'+H(t.summary)+'</dd></div>'+
+    '<div><dt>What’s at risk</dt><dd>'+H(vector.risk)+'</dd></div>'+
+    (!states.through?'<div><dt>Related classification</dt><dd>'+mappingLink(t)+'</dd></div>':'')+
+    '</dl>':'<p class="summary">'+H(t.summary)+'</p>';
+  const front=header(t.title,(vector?'Threat vector ':'Outcome ')+t.id+'   /   '+families[t.id[0]],svgBox(t))+
+    intro+glossaryNote(t)+(vector?'<h3 class="evidence-heading">Evidence for this threat vector</h3>':'')+stageStrip(t)+
     '<div class="pair"><div>Current stage'+badge(t.status)+'</div><div>Safeguard'+badge(t.control,true)+'</div></div>';
   if(states.through)return front+'<p class="fine">Reports through '+formatDate(states.through)+' · <a href="'+link(tab,t.id)+'">View latest assessment</a></p>'+
     resultNote(t)+chronology(t)+(!t.safeguard?'<p>'+H(t.defense)+'</p>':'')+references('Cited sources',t.refs);
@@ -419,6 +437,7 @@ function sourceDetail(s){
 function comparison(group){
   const tr=(label,fn)=>'<tr><th scope="row">'+label+'</th>'+group.map(t=>'<td>'+fn(t)+'</td>').join('')+'</tr>';
   return header('Compare entries',group.length+' selected · '+(states.through||data.date))+'<div class="scroll" tabindex="0"><table><thead><tr><th>Assessment</th>'+group.map(t=>'<th scope="col">'+shortLink(t)+'</th>').join('')+'</tr></thead><tbody>'+
+    (group.some(t=>t.vector)?tr('Threat vector',t=>H(t.vector?.route||'Outcome'))+tr('What’s at risk',t=>H(t.vector?.risk||t.title)):'')+
     tr('What happens',t=>H(t.summary))+tr('Evidence',t=>badge(t.status)+'<p>'+H(t.finding)+'</p>')+tr('Safeguard',t=>badge(t.control,true)+'<p>'+H(t.defense)+'</p><p>'+H(t.defenseNote)+'</p>')+
     tr('History',t=>historyView(t,true))+(states.through?'':tr('Open question',t=>H(t.gap))+tr('Measure',t=>H(t.measure))+tr('Framework',mappingLink))+tr('Cited sources',t=>citations(t.refs))+'</tbody></table></div>';
 }
@@ -452,8 +471,9 @@ function method(){
   const bar=(label,count,total)=>'<div class="stat"><span>'+label+'</span><meter value="'+count+'" max="'+total+'"></meter><b>'+count+'</b></div>';
   const archive=sources.filter(s=>s.arxiv);
   return '<article class="method">'+
-    block('What the tracker covers','<p>This independent project connects cybersecurity investigations to research on AI agents. It covers 18 threat topics and five possible outcomes. An investigation can inform several entries. Each status refers to the behavior described in that entry, and the evidence note explains how directly it involves AI.</p><p>A threat vector is the general route by which someone seeks a cyber effect. Email is one example. Sending a deceptive link is a more specific behavior. Losing an account is a possible outcome. The tracker groups related behaviors so readers can follow the evidence across all three levels.</p>'+citations(['bodeau','spalax','prior']))+
-    block('How we set research priorities','<p>The tracker puts real actions with no directly tested safeguard in this collection first. The next group covers defenses whose effects remain unclear. We then list risks without a confirmed field outcome. A separate group covers safeguards that blocked a specific action or reduced unwanted outcomes in a documented test. Evidence in one setting cannot guarantee protection elsewhere.</p><p>Within each group, observed actions come first, followed by attempts, demonstrations and identified risks. More recent reports appear first within a stage. The order reflects gaps in our evidence. Decisions about urgent risks in a particular organization also depend on local exposure and the consequences of a failure.</p>')+
+    block('What the tracker covers','<p>This independent project connects cybersecurity investigations to research on AI agents. It covers 18 threat vector entries and five possible outcomes. An investigation can inform several entries. Each status refers to the behavior described in that entry, and the evidence note explains how directly it involves AI.</p><p>A threat vector is the general route by which someone seeks a cyber effect. Email is one example. Sending a deceptive link is a more specific behavior. Losing an account is a possible outcome. The tracker groups related behaviors so readers can follow the evidence across all three levels.</p>'+citations(['bodeau','spalax','prior']))+
+    block('How we set research priorities','<p>The tracker lists observed threat vectors without a direct test of the suggested safeguard first. The next group covers defenses whose effects remain unclear. We then list risks without a confirmed field outcome. A separate group covers safeguards that blocked a specific action or reduced unwanted outcomes in a documented test. Evidence in one setting cannot guarantee protection elsewhere.</p><p>Within each group, observed actions come first, followed by attempts, demonstrations and identified risks. More recent reports appear first within a stage. The order reflects gaps in our evidence. Decisions about urgent risks in a particular organization also depend on local exposure and the consequences of a failure.</p>')+
+    block('Threat vectors and stages','<p>A threat vector describes a route, such as email. The stage applies to the specific use of AI described in that row. For example, the existence of a phishing campaign alone cannot establish that an AI agent wrote its messages.</p><p>We link each entry to a related MITRE ATT&amp;CK or ATLAS classification, or to an OWASP risk. We assign the four evidence stages ourselves. The framework index retains MITRE ATLAS’s own maturity labels separately.</p>'+citations(['stix','atlasv','bola']))+
     block('Reading the timeline','<p>Each row describes one behavior. Green marks the first dated record in this collection, yellow a controlled demonstration, orange a real attempt with an uncertain or unsuccessful outcome, and red a documented action in a real system. Color indicates the setting and strength of the evidence. It says nothing about frequency, harm or the effectiveness of a defense.</p><p>Evidence does not always appear in this order. A field report can precede a lab experiment. If the first source reports an action, the identification date and action date coincide. A blank stage has no separate dated record here. The current label gives priority to an observed action, then an attempt, then a demonstration, then a described possibility.</p><p>Dates refer to a public report, disclosure or cited version, which may come after the event itself. Select a month to reconstruct what the dated reports in this collection supported by then. Topics without a report by that month are omitted. Year-only dates enter the view in December. These views use today’s categories and do not establish when an event first happened worldwide.</p>')+
     block('Interpreting evidence','<p>Read each label alongside the finding. An action can occur in a real service during a sanctioned evaluation. That does not show that anyone deliberately misused AI. An action can also succeed without causing the harm someone intended.</p>'+defs(statuses,false))+
     block('Interpreting safeguards','<p>A safeguard has its own date and evidence label. Its date refers to the cited guidance, test or field report. For a proposal it is the date of this assessment. A general control may predate evidence of a specific AI use. A proposed extension or verification is identified separately in the entry. We do not assign a security rating.</p>'+defs(defenses,true))+
@@ -485,6 +505,7 @@ function exportRows(){
     r.push(states.through||data.date,...stages.map(k=>dates[k]||''),t.safeguard?.date||'',
       events.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.stage,e.text,e.url||library[e.ref]?.url||'Tracker proposal'].join(' · ')).join('\n'));
   });
+  if(tab==='tracker')matrix.forEach((r,i)=>r.push(...(i?[matches[i-1].vector.route,matches[i-1].vector.risk]:['Threat vector route','What is at risk'])));
   if(track)matrix.forEach((r,i)=>r.push(i?matches[i-1].refs.map(k=>library[k].alternate).filter(Boolean).join(' '):'Alternate source links'));
   matrix.forEach((r,i)=>r.unshift(i?'Cyber Threat Tracker · '+data.date:'Edition',i?readme+link(tab,matches[i-1].key||matches[i-1].id)+dateQuery():'Permalink'));
   const a=document.createElement('a');a.download='cyber-'+tab+'-'+(states.through||data.date)+'.csv';
@@ -519,7 +540,10 @@ function act(btn){
     case 'stage':{
       const stage=btn.dataset.stage;
       route({status:states.status===stage?'':stage,p:''},'replace');
-      overview.querySelector('[data-stage="'+stage+'"]')?.focus({preventScroll:true});
+      if(states.status){
+        $('#explorer').scrollIntoView();
+        $('#explorer').focus({preventScroll:true});
+      }else overview.querySelector('[data-stage="'+stage+'"]')?.focus({preventScroll:true});
       break;
     }
     case 'latest':route({through:'',p:''},'replace');break;
@@ -586,7 +610,7 @@ function bind(){
   dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
 }
 async function start(){
-  [data,library,fw]=await Promise.all(['tracker.json?v=2','sources.json','frameworks.json'].map(get));
+  [data,library,fw]=await Promise.all(['tracker.json?v=6','sources.json','frameworks.json'].map(get));
   topics=data.topics;calendar=months(data);
   sources=Object.entries(library).map(([id,r])=>({...r,id})).sort((a,b)=>(parseInt(b.year)||0)-(parseInt(a.year)||0)||a.title.localeCompare(b.title));
   for(const r of fw.rows){

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cyber Threat Tracker</title>
-<meta name="description" content="An interactive research index of AI and cybersecurity. Compare reported activity, controlled evaluations and the evidence for safeguards. Explore source papers and MITRE framework mappings.">
+<meta name="description" content="Track cyber threat vectors involving AI agents, their current stages and the evidence for safeguards. Explore source papers and MITRE framework mappings.">
 <link rel="canonical" href="https://satyapriyakrishna.com/cyber-threat-tracker/">
 <meta name="theme-color" content="#fcfefd">
 <meta property="og:title" content="Cyber Threat Tracker">
-<meta property="og:description" content="Explore the evidence on AI in cyber operations, from incident reports to safeguard evaluations.">
+<meta property="og:description" content="See the current stage of each cyber threat vector involving AI agents and which safeguards have been tested.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://satyapriyakrishna.com/cyber-threat-tracker/">
 <meta property="og:image" content="https://satyapriyakrishna.com/cyber-threat-tracker/assets/preview.png">
@@ -16,8 +16,8 @@
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../css/portfolio.css">
-<link rel="stylesheet" href="tracker.css?v=5">
-<script type="module" src="app.js?v=5"></script>
+<link rel="stylesheet" href="tracker.css?v=6">
+<script type="module" src="app.js?v=6"></script>
 </head>
 <body>
 <a class="skip" href="#explorer">Skip to results</a>
@@ -37,7 +37,7 @@
 <section id="hero"><div class="narrow hero-in">
 <div id="intro">
 <h1>Cyber Threat Tracker</h1>
-<p>This tracker connects real cyber incidents to lab studies of AI agents. It helps ML researchers see which defenses have worked and what to test next.</p>
+<p>This tracker helps ML researchers follow cyber threat vectors involving AI agents. It shows the current stage of each vector and which safeguards have been tested.</p>
 </div>
 <aside id="overview" aria-label="Evidence by stage" hidden></aside>
 </div></section>
@@ -57,9 +57,11 @@
 <h2>Why we built it</h2>
 <p>Security teams publish accounts of what happened during an incident. Machine learning researchers often study similar behavior in a controlled experiment. The challenge is figuring out whether a defense that worked in the lab would have prevented the incident. The tracker brings the reports and experiments together so readers can compare what happened with what researchers actually tested.</p>
 <p>Consider an AI assistant that retrieves an invoice. An accountant may have permission to read several customers’ invoices, while each customer should see only their own. A safeguard that blocks every request would protect the records but leave the accountant unable to work. The entry on <a href="#tracker?item=B2">access to private records</a> shows how to test both sides of that problem.</p>
-<h2>How to read the tracker</h2>
-<p>A threat vector is a route someone can use to cause harm, such as email. Each row follows a specific behavior, such as writing a phishing message. Open it to see the earliest report in our sources, any laboratory demonstrations and any attempts or observations in real systems. The stage tells you what was documented. It doesn’t tell you how common the behavior is or how much AI helped.</p>
-<p>The first rows highlight behaviors seen in real systems for which we found no direct test of the suggested defense. Select a month to explore earlier reports, or follow an entry’s links to the evidence behind it. The <a href="#glossary">glossary</a> explains security terms in plain language, and the <a href="#method">methods page</a> describes how we assess the evidence.</p>
+<h2>How to read a threat vector</h2>
+<p>A threat vector is the route through which a security problem can arise. For example, an email can carry instructions that an AI assistant mistakes for the user’s request. Open <a href="#tracker?item=E1">this example</a> to see the route, how AI is involved and what could go wrong.</p>
+<p>The <strong>stage</strong> tells you how far the evidence goes for that particular use of AI. Each date is the earliest report of that stage in this collection. A dash means we have no dated report for it. A real incident can come to light before a lab demonstration.</p>
+<div class="stage-key"></div>
+<p>The <strong>safeguard</strong> has its own assessment. For example, a vector can be observed in a real system while its proposed safeguard still awaits testing. The tracker lists those gaps first. The <a href="#glossary">glossary</a> explains security terms, and the <a href="#method">methods page</a> describes how we assess the evidence.</p>
 <h2>Contributing to the project</h2>
 <p>I’m writing a research paper about the tracker and welcome collaborators. If you know of a missing incident, a relevant study or a better way to test a safeguard, <a href="mailto:spkrishnaofficial@gmail.com?subject=Cyber%20Threat%20Tracker">get in touch</a>. An entry ID and a link to the original source are especially helpful.</p>
 <a class="return-link" href="#tracker">Explore the tracker →</a>

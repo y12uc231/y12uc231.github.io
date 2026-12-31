@@ -48,7 +48,7 @@ export function snapshot(data,through){
 }
 
 export const groups=[
-  ['gaps','Observed threats without a tested safeguard','Investigators saw these actions in real systems. Our sources describe precautions or guidance but give no direct test of the listed safeguard.'],
+  ['gaps','Observed threat vectors without a tested safeguard','Investigators saw these actions in real systems. Our sources describe precautions or guidance but give no direct test of the listed safeguard.'],
   ['unresolved','Safeguards with uncertain effects','A defense was tried, but the studies leave open whether it stopped the action that matters here.'],
   ['emerging','Risks to investigate','These entries cover attempts, controlled demonstrations and identified risks without a confirmed field outcome in our sources.'],
   ['results','Safeguards that worked in a specific setting','A source reports a blocked action or a measured reduction in unwanted outcomes. Each result applies to the test or incident described.']
