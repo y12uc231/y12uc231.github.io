@@ -231,11 +231,12 @@ test('topic mappings resolve to 21 techniques, one tactic and one OWASP risk', (
   assert.ok(mobileAssistant.controls.includes('AML.M0024'));
 });
 
-test('the only tracker link on the portfolio is in Working papers and the tracker shares the portfolio styles', () => {
+test('the homepage links to the tracker in the header and Working papers, sharing the portfolio styles', () => {
   const html = file => readFileSync(new URL('../'+file,import.meta.url), 'utf8');
   const home=html('index.html');
   const link='href="/cyber-threat-tracker/"';
-  assert.equal(home.split(link).length,2);
+  const header=home.split('<header')[1].split('</header>')[0];
+  assert.ok(header.includes(link+'>New Cybersecurity Threat Tracker</a>'));
   assert.ok(home.split('id="working-papers"')[1].split('</section>')[0].includes(link));
   assert.match(html('cyber-threat-tracker/index.html'),/href="\.\.\/css\/portfolio\.css/);
   for(const s of Object.values(sources).filter(v=>v.alternate)){
