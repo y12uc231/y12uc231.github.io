@@ -342,7 +342,7 @@ test('a threat vector has a route and a potential consequence independent of sta
   }
 });
 
-import {impact,byImpact,impactScale} from '../cyber-threat-tracker/milestones.js';
+import {impact,byImpact,impactDirection,impactScale} from '../cyber-threat-tracker/milestones.js';
 
 test('impact is specific to a dated report and is separate from the threat stage',()=>{
   for(const t of topics)for(const e of t.history){
@@ -360,6 +360,14 @@ test('impact is specific to a dated report and is separate from the threat stage
   assert.equal(impact(example('2026-11')).event.ref,'gtig');
   assert.equal(impact(topics.find(t=>t.id==='A1')).label,'Unknown');
   assert.equal(impact(topics.find(t=>t.id==='E1')).label,'No field outcome');
+});
+test('the tracker opens highest impact first unless another order is requested',()=>{
+  assert.equal(impactDirection({}),'high');
+  assert.equal(impactDirection({sort:'impact'}),'high');
+  assert.equal(impactDirection({sort:'impact',desc:'yes'}),'high');
+  assert.equal(impactDirection({sort:'impact',desc:'no'}),'low');
+  assert.equal(impactDirection({sort:'priority'}),'');
+  assert.equal(impactDirection({sort:'name'}),'');
 });
 test('both impact sort directions put unrated entries last',()=>{
   for(const low of [false,true]){

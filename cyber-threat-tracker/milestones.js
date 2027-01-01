@@ -81,6 +81,11 @@ export function impact(t){
     reason:observed?'Investigators confirmed what happened but could not determine the consequences.':
     'We found no confirmed outcome in a real system. We only score documented harm.'};
 }
+// Both the landing page and a plain sort=impact link start with the highest rating.
+export function impactDirection({sort,desc}){
+  if(sort&&sort!=='impact')return '';
+  return desc==='no'?'low':'high';
+}
 export function byImpact(a,b,lowFirst=false){
   const x=impact(a).level,y=impact(b).level;
   if(x===y)return byPriority(a,b);

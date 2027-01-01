@@ -1,5 +1,5 @@
 import {basics} from './glossary.js?v=11';
-import {monthlyCoverage,impact,byImpact,impactScale,groups,byPriority,priority,stages,stageDates,formatDate,snapshot,months} from './milestones.js?v=11';
+import {monthlyCoverage,impact,byImpact,impactDirection,impactScale,groups,byPriority,priority,stages,stageDates,formatDate,snapshot,months} from './milestones.js?v=12';
 import {icon as I} from './icons.js';
 import {families,statuses,defenses,domains,themes,tests,palette,kinds,desc,escape as H,norm,format,toCSV} from './data-ui.js?v=11';
 const $=q=>document.querySelector(q);
@@ -98,9 +98,11 @@ function impactDetail(t){
     '<details><summary>How severity is scored</summary>'+impactKey()+'</details></div>';
 }
 function impactOrder(){
-  const selected=states.sort==='impact'?(states.desc?'high':'low'):'';
-  return '<label class="impact-order" title="Sort by impact">'+I('arrow-down-up',15)+'<span>'+(selected?(selected==='high'?'Highest impact first':'Lowest impact first'):'Sort by impact')+'</span>'+I('chevron-down',14)+
-    '<select id="impact-order" aria-label="Sort by impact">'+[['','Research priority'],['high','Highest impact first'],['low','Lowest impact first']].map(([v,k])=>'<option value="'+v+'"'+(selected===v?' selected':'')+'>'+k+'</option>').join('')+'</select></label>';
+  const selected=impactDirection(states)||(states.sort==='priority'?'priority':'');
+  const options={high:'Highest impact first',low:'Lowest impact first',priority:'Research priority'};
+  const placeholder=selected?'':'<option value="" disabled selected>Sort by impact</option>';
+  return '<label class="impact-order" title="Sort by impact">'+I('arrow-down-up',15)+'<span>'+(options[selected]||'Sort by impact')+'</span>'+I('chevron-down',14)+
+    '<select id="impact-order" aria-label="Sort by impact">'+placeholder+Object.entries(options).map(([v,k])=>'<option value="'+v+'"'+(selected===v?' selected':'')+'>'+k+'</option>').join('')+'</select></label>';
 }
 function stageChart(){
   const label=tab==='tracker'?'Threat vectors':'Outcomes';
@@ -151,6 +153,7 @@ function parse(){
   const [name,query]=location.hash.slice(1).split('?');
   tab=Object.hasOwn(kinds,name)?name:'tracker';track=tab==='tracker'||tab==='outcomes';nav=track?'tracker':tab;
   states=Object.fromEntries(new URLSearchParams(query));
+  if(track&&!states.sort&&groups.some(([id])=>id===states.section))states.sort='priority';
   if(states.q)states.q=states.q.slice(0,170);
   if(!track)delete states.compare;
   if(!track||!calendar.slice(1).includes(states.through))delete states.through;
@@ -302,8 +305,8 @@ function list(){
   const parts=norm(states.q).split(' ');
   matches=rows.filter(r=>isMatch(r,parts));
   const validSort=track?['name','family','status','control','sources']:tab==='frameworks'?['name','domain','cases','controls']:['name','type','year'];
-  const impactSorted=track&&states.sort==='impact';
-  if(impactSorted)matches.sort((a,b)=>byImpact(a,b,!states.desc));
+  const direction=track&&impactDirection(states);
+  if(direction)matches.sort((a,b)=>byImpact(a,b,direction==='low'));
   else if(track&&!validSort.includes(states.sort))matches.sort(byPriority);
   if(validSort.includes(states.sort))matches.sort((a,b)=>String(sortBy(a,states.sort)).localeCompare(String(sortBy(b,states.sort)),'en',{numeric:true})*(states.desc?-1:1));
   const np=Math.ceil(matches.length/pageSize),page=Math.max(1,Math.min(Math.trunc(+states.p)||1,np)),slice=matches.slice((page-1)*pageSize,page*pageSize);
@@ -323,7 +326,7 @@ function list(){
   const th=cols.map(([k,title])=>action('sort',title+I(states.sort===k?(states.desc?'arrow-down':'arrow-up'):'arrow-down-up',13),'sort','data-key="'+k+'" aria-label="Sort by '+title+'" '+(states.sort===k?'aria-pressed="true"':''))).join('');
   const pages=np<2?'':'<div class="pages">'+action('prev',I('chevron-left',16)+'Previous','btn',page===1?'disabled':'')+'<span>Page '+page+' of '+np+'</span>'+action('next','Next'+I('chevron-right',16),'btn',page===np?'disabled':'')+'</div>';
   const earlier=track&&states.through?'<div class="rewind">'+action('latest','Show latest','plain')+'</div>':'';
-  if(track&&!impactSorted&&!validSort.includes(states.sort)){
+  if(track&&!direction&&!validSort.includes(states.sort)){
     const grouped=groups.map(([key,label],index)=>{
       const set=slice.filter(t=>priority(t)===index);
       if(!set.length)return '';
@@ -555,7 +558,7 @@ function method(){
     block('What counts as a threat vector','<p>A threat vector is a route through which someone could harm a system or its users. For example, an attacker might use a deceptive email to persuade someone to approve a sign-in. The email is the threat vector. Unauthorized access to the account is a possible outcome. We track '+data.topics.filter(t=>t.vector).length+' threat vectors by behavior and keep '+data.topics.filter(t=>!t.vector).length+' outcomes separate. A single investigation can support several entries.</p>'+citations(['bodeau','spalax','prior']))+
     block('Evidence and impact','<p>We assign the strongest stage supported by a dated source. Each date marks when a source published or disclosed a finding. The event itself may have happened earlier. Historical views include only evidence available by the selected month. The field report chart counts each source once, even when it covers several behaviors.</p>'+
       '<p>An agent can affect a real system during an authorized evaluation. Observing the action tells us little about intent or how much AI contributed. We rate the most serious documented consequence in a linked incident. Adding the scores could count the same incident more than once.</p><p>'+anchor('about','Evidence stages and impact scale →')+'</p>')+
-    block('Safeguards and priority','<p>We give highest priority to observed threats for which we found only proposals or published guidance on safeguards. Next come safeguards with uncertain results, risks without a confirmed field outcome and safeguards that worked in a specific test or incident. Within each group, stronger evidence comes first, then newer reports.</p><p>We date a safeguard by its source or, for our own proposals, by the assessment date. Researchers may have proposed a safeguard before anyone reported the behavior. A test result applies to the setting studied.</p>')+
+    block('Safeguards and priority','<p>The tracker lists the highest reported impact first. In the research priority view, we give precedence to observed threats with untested safeguards. Next come safeguards with uncertain results, risks without a confirmed field outcome and safeguards that worked in a specific test or incident. Within each group, stronger evidence comes first, then newer reports.</p><p>We date a safeguard by its source or, for our own proposals, by the assessment date. Researchers may have proposed a safeguard before anyone reported the behavior. A test result applies to the setting studied.</p>')+
     block('Public sources and limits','<p>Of '+sources.length+' library sources, '+new Set(data.topics.filter(t=>t.vector).flatMap(t=>t.refs)).size+' directly support threat vector entries. We combined '+sources.filter(s=>s.where).length+' selected sources with '+archive.length+' works from an earlier review and removed '+archive.filter(s=>s.where).length+' overlaps.</p><p>We screened 1,036 records from '+outside(library.prior.url,'<em>From Threat to Safeguard</em>')+' and selected 436 distinct papers and reports with arXiv identifiers across eight security topics. These span November 2022 through November 2026. We merged one duplicate and excluded one withdrawn work.</p><p>We reused the earlier AI-assisted reviews and checked 5,836 excerpts against archived texts. We did not reread all 436 works. For this study, AI reviewers read the available full texts of 21 papers in the main bibliography and four additional studies of human performance. Extracted text can omit figures, formulas and table cells.</p><p>We update the collection by hand. It favors English-language sources and organizations that publish their findings. We cannot estimate how many incidents go unreported.</p><p>'+anchor('library','Research library →')+'</p>')+
     block('Research coverage','<p>Each of the 436 papers and reports can cover more than one topic.</p>'+Object.entries(themes).map(([k,v])=>'<a href="#library?theme='+k+'">'+bar(v,archive.filter(r=>r.themes.includes(k)).length,archive.length)+'</a>').join('')+
     '<p>Of the 128 studies that proposed safeguards, three focused on accidental errors and 125 on deliberate misuse. In 40 of those 125 studies, researchers designed attacks specifically to test the proposed safeguard. In 25 of those 40 studies, researchers used feedback or search to refine their attacks. The categories below describe how researchers tested the safeguards.</p>'+Object.entries(tests).filter(([k])=>k!=='error').map(([k,v])=>'<a href="#library?test='+k+'">'+bar(v,archive.filter(r=>r.test===k).length,125)+'</a>').join(''))+
@@ -631,7 +634,7 @@ function act(btn){
     case 'copy':copyLink();break;
     case 'close':dismiss();break;
     case 'list':case 'grid':route({layout:act==='grid'?'cards':track?'list':''},'replace',false);repaint();toolbar.querySelector('[data-act="'+act+'"]').focus({preventScroll:true});break;
-    case 'sort':route({sort:key,desc:states.sort===key&&!states.desc?'yes':'',p:''},'replace',false);list();results.querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true});break;
+    case 'sort':route({sort:key,desc:states.sort===key&&!states.desc?'yes':'',p:'',section:''},'replace',false);repaint();results.querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true});break;
     case 'reset':states={layout:states.layout||'',through:states.through||''};route({},'replace');break;
     case 'picking':pickMode=!pickMode;picks=[];repaint();toolbar.querySelector('[data-act="picking"]').focus({preventScroll:true});break;
     case 'choose':case 'remove':setChoice(id);break;
@@ -700,7 +703,8 @@ function bind(){
   $('#explorer').addEventListener('change',e=>{
     if(e.target.id==='impact-order'){
       const choice=e.target.value;
-      route({sort:choice?'impact':'',desc:choice==='high'?'yes':'',p:'',section:''},'replace');
+      const sort=choice==='priority'?'priority':choice==='low'?'impact':'';
+      route({sort,desc:choice==='low'?'no':'',p:'',section:''},'replace');
       $('#impact-order')?.focus({preventScroll:true});return;
     }
     if(!e.target.matches('select'))return;
